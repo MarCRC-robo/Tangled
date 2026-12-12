@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manuel</title>
+<link href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@1,700&family=Berkshire+Swash&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<div id="hint">Drag the cover to open the book</div>
+<div id="dbg" style="position:fixed;left:8px;top:8px;color:#fff;font:12px monospace;pointer-events:none;text-shadow:0 1px 3px #000"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script>
+// Loads tab1.html ... tab7.html (CSS, HTML and JavaScript), then starts the book
+window.BookTabs = {};
+function registerTab(number, setup) { window.BookTabs[number] = setup; }
+
+function runScript(code, name) {
+  const s = document.createElement('script');
+  s.textContent = code + '\n//# sourceURL=' + name;
+  document.body.appendChild(s);
+}
+
+function loadScript(src) {
+  return new Promise((done, fail) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = done;
+    s.onerror = () => fail(new Error('Could not load ' + src));
+    document.body.appendChild(s);
+  });
+}
+
+(async () => {
+  for (let n = 1; n <= 7; n++) {
+    const name = 'tab' + n + '.html';
+    const res = await fetch(name, { cache: 'no-store' });
+    if (!res.ok) throw new Error('Could not load ' + name);
+    const box = document.createElement('template');
+    box.innerHTML = await res.text();
+    const scripts = [...box.content.querySelectorAll('script')];
+    scripts.forEach(s => s.remove());
+    box.content.querySelectorAll('style').forEach(s => document.head.appendChild(s));
+    document.body.appendChild(box.content);          // the tab's HTML
+    scripts.forEach(s => runScript(s.textContent, name));
+  }
+  await loadScript('cover.js');
+  await loadScript('book.js');
+})().catch(e => {
+  document.getElementById('hint').textContent = 'Error: ' + e.message + ' (open with Live Server)';
+});
+</script>
+</body>
+</html>
