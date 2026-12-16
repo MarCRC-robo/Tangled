@@ -1,33 +1,190 @@
-html, body {
+/* ===== 1. The screen ===== */
+* { box-sizing: border-box; user-select: none; }
+
+body {
   margin: 0;
-  height: 100%;
+  height: 100vh;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, #4c335e, #d3bfe7);
+  display: flex;
+  align-items: center;
+  background: radial-gradient(ellipse at center, #5a3d70, #1c1126);
   font-family: Georgia, serif;
 }
-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
+
+/* ===== 2. The book ===== */
+#book {
+  --w: min(43vw, 56vh);              /* width of ONE page. Change this to resize the book */
+  position: relative;
+  width: var(--w);
+  height: calc(var(--w) * 1.48);
+  margin-left: 50vw;                 /* the spine sits in the middle of the screen */
+  perspective: 2500px;
+  perspective-origin: left center;
+  transition: transform .8s;
 }
-#hint {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  text-align: center;
-  color: #f3e6ff;
-  letter-spacing: .08em;
-  font-size: 14px;
-  pointer-events: none;
-  transition: opacity .6s;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+#book.closed { transform: translateX(-50%); }   /* closed book is centred */
+
+.back-cover {
+  position: absolute;
+  inset: -1.5% -4% -1.5% 0;
+  background: #a578d1;
+  border-radius: 0 6px 6px 0;
+  box-shadow: 1px 1px 0 #8a5fb8, 2px 2px 0 #8257ac, 3px 3px 0 #7c52a5, 4px 4px 0 #764d9e, 5px 5px 0 #704897, 6px 6px 0 #6a4390, 10px 26px 40px #140824aa;
 }
 
-* {
-  box-sizing: border-box;
-  user-select: none;
+/* ===== 3. Sheets and pages ===== */
+.sheet {                             /* one piece of paper */
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;     /* it swings on the spine */
+  transform-style: preserve-3d;
+  transition: transform .8s;
 }
+.sheet.turned { transform: rotateY(-180deg); }
+
+.page {                              /* one side of the paper */
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: white;
+  backface-visibility: hidden;
+  cursor: pointer;
+}
+.page.back { transform: rotateY(180deg); }
+
+.paper { background: #e9d9ad url('../Images/cred.png') center / cover; }
+
+/* soft shadow next to the spine */
+.page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, #1c11265c, transparent 18%);
+}
+.page.back::after { transform: scaleX(-1); }
+
+/* ===== 4. Cover ===== */
+/* A THICK hardcover: the front face is pushed toward you, the back face away,
+   and four edge strips close the gap between them. --t is the thickness. */
+.cover { --t: calc(var(--w) * .045); }
+.cover .page { inset: -1.5% -4% -1.5% 0; border-radius: 0 6px 6px 0; }
+.cover .front { transform: translateZ(calc(var(--t) / 2)); box-shadow: 1px 1px 0 #9a6cc8, 2px 2px 0 #9467c1, 3px 3px 0 #8e61ba, 4px 4px 0 #885cb3, 5px 5px 0 #8257ac, 6px 6px 0 #7c52a5, 7px 7px 0 #764d9e, 8px 8px 0 #704897, 9px 9px 0 #6a4390, 16px 26px 36px #140824aa; }
+.cover .front canvas { width: 100%; height: 100%; display: block; }
+.cover .back  { transform: rotateY(180deg) translateZ(calc(var(--t) / 2)); background: radial-gradient(#d7bdf2, #9467c4);
+                box-shadow: -1px 1px 0 #9a6cc8, -2px 2px 0 #9467c1, -3px 3px 0 #8e61ba, -4px 4px 0 #885cb3, -5px 5px 0 #8257ac, -6px 6px 0 #7c52a5, -7px 7px 0 #764d9e, -8px 8px 0 #704897, -9px 9px 0 #6a4390; border-radius: 6px 0 0 6px; }
+.cover .page::after { display: none; }   /* no spine shadow on the cover itself */
+
+.edge { position: absolute; background: linear-gradient(#8a5fb8, #5d3a85); }
+.edge-fore   { top: -1.5%; bottom: -1.5%; width: var(--t); left: calc(104% - var(--t) / 2); transform: rotateY(90deg); }
+.edge-spine  { top: -1.5%; bottom: -1.5%; width: var(--t); left: calc(var(--t) / -2);        transform: rotateY(90deg); }
+.edge-top    { left: 0; width: 104%; height: var(--t); top: calc(-1.5% - var(--t) / 2);      transform: rotateX(90deg); }
+.edge-bottom { left: 0; width: 104%; height: var(--t); bottom: calc(-1.5% - var(--t) / 2);   transform: rotateX(90deg); }
+
+/* ===== 5. Coloured dividers and their tabs ===== */
+.divider .page { background: var(--color); overflow: visible; }
+.tab {
+  position: absolute;
+  width: 8%;
+  height: 13.5%;
+  border: 0;
+  background: var(--color);
+  cursor: pointer;
+}
+.front .tab { left: 100%;  border-radius: 0 8px 8px 0; }
+.back  .tab { right: 100%; border-radius: 8px 0 0 8px; }
+#book.closed .tab { display: none; }
+
+model-viewer {
+  position: absolute;
+  left: 15%;
+  top: 30%;
+  width: 70%;
+  height: 40%;
+  pointer-events: none;
+}
+
+/* ===== 6. Tab 1: credits ===== */
+.sponsors {
+  position: absolute;
+  width: 80%;
+  left: 10%;
+  top: 48%;
+  transform: translateY(-50%);
+  mix-blend-mode: multiply;
+}
+.squares {                           /* the black squares that scroll up */
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--w) * .034);
+  --step: calc(var(--w) * .084);
+  background: repeating-linear-gradient(#000c 0 calc(var(--w) * .034), transparent 0 var(--step));
+  animation: scroll 1.2s linear infinite;
+}
+.squares.left  { left: 4%; }
+.squares.right { right: 4%; }
+@keyframes scroll { to { background-position: 0 calc(var(--step) * -1); } }
+
+/* ===== 7. Tab 2: the map across two pages ===== */
+.map {
+  position: absolute;
+  top: 0;
+  width: 200%;                       /* two pages wide */
+  height: 100%;
+  object-fit: cover;
+}
+.map-left  { left: 0; }
+.map-right { left: -100%; }
+.pin {
+  position: absolute;
+  width: 12%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 0;
+  background: url('../Images/pin map.png') center / contain no-repeat;
+  cursor: pointer;
+}
+.pin:hover { transform: translate(-50%, -50%) scale(1.15); }
+
+#hint {
+  position: fixed;
+  bottom: 8px;
+  width: 100%;
+  text-align: center;
+  color: #f3e6ff;
+  font-size: 14px;
+}
+
+/* lets you drag pages with a finger or mouse */
+#book { touch-action: none; }
+.page img { pointer-events: none; }
+.game-modal { display: none; position: fixed; inset: 0; background: #0a0514f2; z-index: 3000;
+  justify-content: center; align-items: center; touch-action: none; font-family: Arial, sans-serif; color: white; }
+.game-modal.active { display: flex; }
+.close-btn { position: absolute; top: 20px; right: 30px; color: #eae85d; font-size: 36px; cursor: pointer; z-index: 200; }
+.game-container { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+.score-board { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); color: #eae85d;
+  font-size: 24px; font-weight: bold; white-space: nowrap; }
+.pascal-wrapper { position: absolute; top: 50%; left: 50%; width: 160px; height: 100px; margin: -50px 0 0 -80px; z-index: 5; cursor: pointer; }
+.pascal-img { width: 100%; height: 100%; object-fit: contain; position: relative; z-index: 1; }
+.tongue { position: absolute; top: 46%; left: 56%; height: 6px; width: 0; background: #e0528d;
+  border-radius: 0 10px 10px 0; transform: translateY(-50%); transition: width .15s ease-out; }
+.pascal-wrapper.shoot .tongue { width: 550px; }
+.fly, .bomb { position: absolute; object-fit: contain; z-index: 4; }
+.fly { width: 30px; height: 30px; }
+.bomb { width: 40px; height: 40px; }
+.game-over-screen { display: none; position: absolute; inset: 0; background: #1a0f23f2; z-index: 100;
+  flex-direction: column; justify-content: center; align-items: center; }
+.game-over-screen h1 { color: #ff6b81; font-size: 48px; margin-bottom: 10px; }
+.restart-btn { background: #eae85d; color: #1a0f23; border: 0; padding: 12px 24px; font-size: 18px; border-radius: 8px; cursor: pointer; }
+.ttt-modal-content { display: flex; flex-direction: column; align-items: center; }
+.ttt-modal-content h1 { color: #eae85d; margin: 0 0 10px; }
+#ttt-status { font-size: 24px; margin-bottom: 15px; }
+#game-board { width: min(450px, 90vw); aspect-ratio: 1; background: #d973ed; border: 6px solid #c196d4;
+  border-radius: 10px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); }
+.game-cell { border: 3px solid #ddade6; font-size: 70px; font-weight: bold; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+.winning-game-cell { background: white; color: #cb87eb; }
+#game-restart-button { height: 50px; width: 150px; margin-top: 20px; border: 3px solid #d0ade6; border-radius: 8px;
+  background: #9b5ab9; color: white; font-size: 20px; cursor: pointer; }
+#board { background: #001c0b; max-width: 100vw; max-height: 100vh; object-fit: contain; }

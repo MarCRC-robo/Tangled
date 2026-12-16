@@ -1,69 +1,36 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
-</head>
-<body>
-<!-- TAB 1: Credits -->
-<style>
-</style>
-
-<!-- HTML for this tab goes here -->
-
-<script>
-/* TAB 1: Credits
-   Sheets, in reading order: pages 1+2, pages 3+4, pages 5+6 (front + back) */
-registerTab(1, kit => {
-  const { PGW, PGH } = kit;
-  const CUBES = true;                                   // the black squares scrolling up the page edges
-  const IMG_SPONS = '../images/full_credits_sponsors_same_ink.png';
-  const baseC = kit.pageCanvas(), creditsC = kit.pageCanvas();
-  const creditsTex = kit.mkTex(creditsC);
-  let imgSpons = null;
-
-
-  function paintBase() {
-    kit.paintParchment(baseC);
-    if (imgSpons) {
-      const g = baseC.getContext('2d');
-      const w = PGW * .8, h = w * imgSpons.naturalHeight / imgSpons.naturalWidth;
-      g.globalCompositeOperation = 'multiply';   // same as mix-blend-mode: multiply
-      g.drawImage(imgSpons, (PGW - w) / 2, Math.max(PGH * .04, (PGH - h) / 2 - PGH * .02), w, h);
-      g.globalCompositeOperation = 'source-over';
-    }
-  }
-  function drawCredits(time) {
-    const g = creditsC.getContext('2d');
-    g.drawImage(baseC, 0, 0);
-    if (CUBES) {
-      const cs = 22, period = 54, off = (time * 45) % period;
-      g.fillStyle = 'rgba(0,0,0,.76)';
-      for (let y = -off; y < PGH; y += period) {
-        g.fillRect(38 - cs / 2, y, cs, cs);
-        g.fillRect(PGW - 38 - cs / 2, y, cs, cs);
-      }
-    }
-    kit.gutterShade(g, false);
-    creditsTex.needsUpdate = true;
-  }
-
-
-  function refresh() { paintBase(); drawCredits(0); }
-  kit.onParchment(refresh);
-  kit.loadImg(IMG_SPONS, im => { imgSpons = im; refresh(); kit.render(); });
-
-
-  return {
-    pages: [
-      { front: creditsTex, back: kit.parchment.back },   // pages 1, 2
-      kit.parchment,                                     // pages 3, 4
-      kit.parchment                                      // pages 5, 6
-    ],
-    animate: CUBES ? { sheet: 1, draw: drawCredits } : null
-  };
-});
-</script>
-</body>
-</html>
+<!-- ================= TAB 1: Credits ================= -->
+<div class="sheet divider" style="--color: hsl(345, 50%, 64%)">
+  <div class="page front">
+    <div style="position:absolute;top:45%;width:100%;text-align:center;color:white">Your 3D model goes here</div>
+    <button class="tab" style="top:0.00%" data-tab="1" aria-label="Credits"></button>
+  </div>
+  <div class="page back">
+    <button class="tab" style="top:0.00%" data-tab="1" aria-label="Credits"></button>
+  </div>
+</div>
+<div class="sheet">
+  <div class="page front paper">
+    <img class="sponsors" src="../Images/full_credits_sponsors_same_ink.png" alt="Credits">
+    <div class="squares left"></div>
+    <div class="squares right"></div>
+  </div>
+  <div class="page back paper">
+    <!-- TAB 1, page 2: type your things here -->
+  </div>
+</div>
+<div class="sheet">
+  <div class="page front paper">
+    <!-- TAB 1, page 3: type your things here -->
+  </div>
+  <div class="page back paper">
+    <!-- TAB 1, page 4: type your things here -->
+  </div>
+</div>
+<div class="sheet">
+  <div class="page front paper">
+    <!-- TAB 1, page 5: type your things here -->
+  </div>
+  <div class="page back paper">
+    <!-- TAB 1, page 6: type your things here -->
+  </div>
+</div>
