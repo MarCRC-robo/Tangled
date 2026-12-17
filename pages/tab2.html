@@ -1,3 +1,7 @@
+<style>
+  
+</style>
+
 <!-- ================= TAB 2: Arcade ================= -->
 <div class="sheet divider" style="--color: hsl(332, 50%, 64%)">
   <div class="page front">
@@ -12,13 +16,13 @@
     <!-- TAB 2, page 1: type your things here -->
   </div>
   <div class="page back paper">
-    <img class="map map-left" src="../Images/snuggly duckling1.jpg" alt="">
+    <img class="map map-left" src="../Images/arcadebg.jpg" alt="">
     <button class="pin" style="left:50%; top:70%" onclick="openTTT()" aria-label="Tic Tac Toe"></button>
   </div>
 </div>
 <div class="sheet">
   <div class="page front paper">
-    <img class="map map-right" src="../Images/snuggly duckling1.jpg" alt="">
+    <img class="map map-right" src="../Images/arcadebg.jpg" alt="">
     <button class="pin" style="left:48%; top:30%" onclick="openPascalGame()" aria-label="Pascal game"></button>
     <button class="pin" style="left:70%; top:59%" onclick="openPacmanGame()" aria-label="Pac-Man"></button>
   </div>
@@ -76,6 +80,7 @@
       <button id="game-restart-button" onclick="restartTTT()">Restart</button>
     </div>
   </div>
+  
 <script>
   /* =============== TIC TAC TOE =============== */
 const cells = document.querySelectorAll('.game-cell');

@@ -1,4 +1,5 @@
 // Cover and inside-cover artwork
+
 function rnd(s) {
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
 }
