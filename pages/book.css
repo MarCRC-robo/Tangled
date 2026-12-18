@@ -5,6 +5,9 @@
 .tab3-divider .page.back {
   background: #e9d9ad  center / cover;
 }
+.tab4-divider .page.back {
+  background: #e9d9ad  center / cover;
+}
 /* ===== 1 The screen ===== */
 * { box-sizing: border-box; user-select: none; }
 
@@ -101,10 +104,13 @@ body {
   border: 0;
   background: var(--color);
   cursor: pointer;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
 }
 .front .tab { left: 100%;  border-radius: 0 8px 8px 0; }
 .back  .tab { right: 100%; border-radius: 8px 0 0 8px; }
 #book.closed .tab { display: none; }
+
 
 model-viewer {
   position: absolute;

@@ -11,7 +11,6 @@
 </head>
 <body>
 
-  
   <div id="book" class="closed">
     <div class="back-cover"></div>
 
@@ -77,237 +76,284 @@
   <script src="cover.js"></script>
   <script src="book.js"></script>
   <script>
-    // Load tab1.html through tab7.html into the book
+    // Load tab1.html through tab7.html into the book (only once)
     const tabFiles = ['tab1.html', 'tab2.html', 'tab3.html', 'tab4.html', 'tab5.html', 'tab6.html', 'tab7.html'];
     Promise.all(tabFiles.map(file => fetch(file).then(res => res.text())))
       .then(pages => {
         book.insertAdjacentHTML('beforeend', pages.join(''));
         initBook();
+        initTab4();
       });
+
+    /* =============== TAB 4: MONICA  =============== */
+    function initTab4() {
+      const canvas = document.getElementById('tab4Canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const imagePaths = [
+        '../Images/Monica.png',
+        '../Images/Jeslyn.png'
+      ];
+
+      const positions = [
+        { x: 50, y: 40, width: 350, height: 400, rotation: -10 },
+        { x: 140, y: 310, width: 350, height: 400, rotation: 13 }
+      ];
+
+      let loadedImages = [null, null];
+
+      function drawCards() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        positions.forEach((pos, i) => {
+          const img = loadedImages[i];
+          if (img) {
+            ctx.save();
+            ctx.translate(pos.x + pos.width / 2, pos.y + pos.height / 2);
+            ctx.rotate(pos.rotation * Math.PI / 180);
+            ctx.drawImage(img, -pos.width / 2, -pos.height / 2, pos.width, pos.height);
+            ctx.restore();
+          }
+        });
+      }
+
+      imagePaths.forEach((path, i) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedImages[i] = img;
+          drawCards();
+        };
+        img.onerror = () => {
+          console.error('Failed to load image:', path);
+        };
+        img.src = path;
+      });
+    }
   </script>
   <script>
-/* =============== TIC TAC TOE =============== */
-const cells = document.querySelectorAll('.game-cell');
-const tttStatus = document.getElementById('ttt-status');
-const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-let player = 'X';
-let playing = true;
+    /* =============== TIC TAC TOE =============== */
+    const cells = document.querySelectorAll('.game-cell');
+    const tttStatus = document.getElementById('ttt-status');
+    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    let player = 'X';
+    let playing = true;
 
-function openTTT()  { document.getElementById('tttModal').classList.add('active'); restartTTT(); }
-function closeTTT() { document.getElementById('tttModal').classList.remove('active'); }
+    function openTTT()  { document.getElementById('tttModal').classList.add('active'); restartTTT(); }
+    function closeTTT() { document.getElementById('tttModal').classList.remove('active'); }
 
-function restartTTT() {
-  player = 'X';
-  playing = true;
-  tttStatus.innerText = "Player X's turn";
-  cells.forEach(cell => { cell.innerText = ''; cell.classList.remove('winning-game-cell'); });
-}
-
-cells.forEach(cell => cell.addEventListener('click', () => {
-  if (cell.innerText !== '' || !playing) return;
-  cell.innerText = player;
-
-  const line = wins.find(w => w.every(i => cells[i].innerText === player));
-  if (line) {
-    line.forEach(i => cells[i].classList.add('winning-game-cell'));
-    tttStatus.innerText = `Player ${player} Wins!`;
-    playing = false;
-  } else if ([...cells].every(c => c.innerText !== '')) {
-    tttStatus.innerText = "It's a Draw!";
-    playing = false;
-  } else {
-    player = player === 'X' ? 'O' : 'X';
-    tttStatus.innerText = `Player ${player}'s turn`;
-  }
-}));
-
-/* =============== PASCAL =============== */
-const pascal = document.getElementById('pascal');
-const gameOverScreen = document.getElementById('gameOverScreen');
-let things = [];
-let score = 0, highScore = 0, angle = 0;
-let shooting = false, running = false, frameId;
-
-function openPascalGame()  { document.getElementById('gameModal').classList.add('active'); restartPascalGame(); }
-function closePascalGame() { document.getElementById('gameModal').classList.remove('active'); running = false; }
-
-function restartPascalGame() {
-  score = 0;
-  running = true;
-  shooting = false;
-  document.getElementById('score').innerText = 0;
-  gameOverScreen.style.display = 'none';
-
-  things.forEach(t => t.el.remove());
-  things = [];
-  for (let i = 0; i < 8; i++) {
-    const isBomb = i % 3 === 0;
-    const el = document.createElement('img');
-    el.src = isBomb ? '../Images/bomb game.png' : '../Images/fly.png';
-    el.className = isBomb ? 'bomb' : 'fly';
-    document.getElementById('gameContainer').appendChild(el);
-    things.push({ el, isBomb,
-      angle: (i / 8) * Math.PI * 2,
-      radius: 180 + (i % 3) * 70,
-      speed: (isBomb ? -0.015 : 0.02) * (i % 2 === 0 ? 1 : -1) });
-  }
-  cancelAnimationFrame(frameId);
-  pascalLoop();
-}
-
-function pascalLoop() {
-  if (!running) return;
-  if (!shooting) {
-    angle = (angle + 1.5) % 360;
-    pascal.style.transform = `rotate(${angle}deg)`;
-  }
-  things.forEach(t => {
-    t.angle += t.speed;
-    t.el.style.left = `${innerWidth / 2 + Math.cos(t.angle) * t.radius - 15}px`;
-    t.el.style.top  = `${innerHeight / 2 + Math.sin(t.angle) * t.radius - 15}px`;
-  });
-  frameId = requestAnimationFrame(pascalLoop);
-}
-
-function shootTongue() {
-  if (shooting || !running) return;
-  shooting = true;
-  pascal.classList.add('shoot');
-  setTimeout(checkHits, 100);
-  setTimeout(() => { pascal.classList.remove('shoot'); shooting = false; }, 250);
-}
-
-function checkHits() {
-  const a = document.getElementById('tongue').getBoundingClientRect();
-  for (const t of [...things].reverse()) {
-    const b = t.el.getBoundingClientRect();
-    if (a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom) continue;
-    if (t.isBomb) {
-      running = false;
-      document.getElementById('finalScore').innerText = score;
-      gameOverScreen.style.display = 'flex';
-      return;
+    function restartTTT() {
+      player = 'X';
+      playing = true;
+      tttStatus.innerText = "Player X's turn";
+      cells.forEach(cell => { cell.innerText = ''; cell.classList.remove('winning-game-cell'); });
     }
-    score += 10;
-    highScore = Math.max(score, highScore);
-    document.getElementById('score').innerText = score;
-    document.getElementById('highScore').innerText = highScore;
-    t.angle += Math.PI;
-  }
-}
 
-/* =============== PAC-MAN =============== */
-const map = [
-  "XXXXXXXXXXXXXXXXXXX", "X        X        X", "X XX XXX X XXX XX X", "X                 X",
-  "X XX X XXXXX X XX X", "X    X       X    X", "XXXX XXXX XXXX XXXX", "OOOX X       X XOOO",
-  "XXXX X XXrXX X XXXX", "O       b o       O", "XXXX X XXXXX X XXXX", "OOOX X       X XOOO",
-  "XXXX X XXXXX X XXXX", "X        X        X", "X XX XXX X XXX XX X", "X  X     P     X  X",
-  "XX X X XXXXX X X XX", "X    X   X   X    X", "X XXXXXX X XXXXXX X", "X                 X",
-  "XXXXXXXXXXXXXXXXXXX"];
-const TILE = 25;
-const board = document.getElementById('board');
-const ctx = board.getContext('2d');
-board.width = 19 * TILE;
-board.height = 21 * TILE;
+    cells.forEach(cell => cell.addEventListener('click', () => {
+      if (cell.innerText !== '' || !playing) return;
+      cell.innerText = player;
 
-function image(name) { const i = new Image(); i.src = `../Images/${name}`; return i; }
-const wallImg = image('wall.pac.png'), flynnImg = image('Flynn.png');
-const guy1Img = image('Guyone.png'), guy2Img = image('Guytwo.png');
+      const line = wins.find(w => w.every(i => cells[i].innerText === player));
+      if (line) {
+        line.forEach(i => cells[i].classList.add('winning-game-cell'));
+        tttStatus.innerText = `Player ${player} Wins!`;
+        playing = false;
+      } else if ([...cells].every(c => c.innerText !== '')) {
+        tttStatus.innerText = "It's a Draw!";
+        playing = false;
+      } else {
+        player = player === 'X' ? 'O' : 'X';
+        tttStatus.innerText = `Player ${player}'s turn`;
+      }
+    }));
 
-let walls, foods, guys, flynn, points, lives, over, pacTimer, touchX, touchY;
-const MOVES = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
+    /* =============== PASCAL =============== */
+    const pascal = document.getElementById('pascal');
+    const gameOverScreen = document.getElementById('gameOverScreen');
+    let things = [];
+    let score = 0, highScore = 0, angle = 0;
+    let shooting = false, running = false, frameId;
 
-const box = (x, y, w, h, img) => ({ x, y, w, h, img, startX: x, startY: y, dir: 'R', vx: 0, vy: 0 });
-const touching = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-const hitsWall = thing => walls.some(wall => touching(thing, wall));
+    function openPascalGame()  { document.getElementById('gameModal').classList.add('active'); restartPascalGame(); }
+    function closePascalGame() { document.getElementById('gameModal').classList.remove('active'); running = false; }
 
-function setSpeed(thing, dir) {
-  thing.dir = dir;
-  thing.vx = MOVES[dir][0] * TILE / 4;
-  thing.vy = MOVES[dir][1] * TILE / 4;
-}
-function turn(thing, dir) {
-  const old = thing.dir;
-  setSpeed(thing, dir);
-  thing.x += thing.vx; thing.y += thing.vy;
-  if (hitsWall(thing)) { thing.x -= thing.vx; thing.y -= thing.vy; setSpeed(thing, old); }
-}
-const randomDir = () => 'UDLR'[Math.floor(Math.random() * 4)];
+    function restartPascalGame() {
+      score = 0;
+      running = true;
+      shooting = false;
+      document.getElementById('score').innerText = 0;
+      gameOverScreen.style.display = 'none';
 
-function loadMap() {
-  walls = []; foods = []; guys = [];
-  map.forEach((row, r) => [...row].forEach((ch, c) => {
-    const x = c * TILE, y = r * TILE;
-    if (ch === 'X') walls.push(box(x, y, TILE, TILE, wallImg));
-    if (ch === 'b') guys.push(box(x, y, TILE, TILE, guy1Img));
-    if (ch === 'o') guys.push(box(x, y, TILE, TILE, guy2Img));
-    if (ch === 'P') flynn = box(x, y, TILE, TILE, flynnImg);
-    if (ch === ' ') foods.push(box(x + 14, y + 14, 4, 4));
-  }));
-}
-function resetPositions() {
-  [flynn, ...guys].forEach(t => { t.x = t.startX; t.y = t.startY; t.vx = 0; t.vy = 0; });
-  guys.forEach(g => turn(g, randomDir()));
-}
-function startPacman() {
-  clearTimeout(pacTimer);
-  loadMap(); resetPositions();
-  points = 0; lives = 3; over = false;
-  pacLoop();
-}
-function openPacmanGame()  { document.getElementById('pacmanModal').classList.add('active'); startPacman(); }
-function closePacmanGame() { document.getElementById('pacmanModal').classList.remove('active'); clearTimeout(pacTimer); }
-
-function pacLoop() {
-  movePacman();
-  drawPacman();
-  if (!over) pacTimer = setTimeout(pacLoop, 50);
-}
-function movePacman() {
-  flynn.x += flynn.vx; flynn.y += flynn.vy;
-  if (hitsWall(flynn)) { flynn.x -= flynn.vx; flynn.y -= flynn.vy; }
-
-  for (const g of guys) {
-    if (touching(g, flynn)) {
-      lives -= 1;
-      if (lives === 0) { over = true; return; }
-      resetPositions();
+      things.forEach(t => t.el.remove());
+      things = [];
+      for (let i = 0; i < 8; i++) {
+        const isBomb = i % 3 === 0;
+        const el = document.createElement('img');
+        el.src = isBomb ? '../Images/bomb game.png' : '../Images/fly.png';
+        el.className = isBomb ? 'bomb' : 'fly';
+        document.getElementById('gameContainer').appendChild(el);
+        things.push({ el, isBomb,
+          angle: (i / 8) * Math.PI * 2,
+          radius: 180 + (i % 3) * 70,
+          speed: (isBomb ? -0.015 : 0.02) * (i % 2 === 0 ? 1 : -1) });
+      }
+      cancelAnimationFrame(frameId);
+      pascalLoop();
     }
-    if (g.y === TILE * 9 && g.dir !== 'U' && g.dir !== 'D') turn(g, 'U');
-    g.x += g.vx; g.y += g.vy;
-    if (hitsWall(g) || g.x <= 0 || g.x + g.w >= board.width) {
-      g.x -= g.vx; g.y -= g.vy;
-      turn(g, randomDir());
+
+    function pascalLoop() {
+      if (!running) return;
+      if (!shooting) {
+        angle = (angle + 1.5) % 360;
+        pascal.style.transform = `rotate(${angle}deg)`;
+      }
+      things.forEach(t => {
+        t.angle += t.speed;
+        t.el.style.left = `${innerWidth / 2 + Math.cos(t.angle) * t.radius - 15}px`;
+        t.el.style.top  = `${innerHeight / 2 + Math.sin(t.angle) * t.radius - 15}px`;
+      });
+      frameId = requestAnimationFrame(pascalLoop);
     }
-  }
 
-  const eaten = foods.findIndex(f => touching(flynn, f));
-  if (eaten >= 0) { foods.splice(eaten, 1); points += 10; }
-  if (foods.length === 0) { loadMap(); resetPositions(); }
-}
-function drawPacman() {
-  ctx.clearRect(0, 0, board.width, board.height);
-  [flynn, ...guys, ...walls].forEach(t => ctx.drawImage(t.img, t.x, t.y, t.w, t.h));
-  ctx.fillStyle = 'white';
-  foods.forEach(f => ctx.fillRect(f.x, f.y, f.w, f.h));
-  ctx.font = '14px sans-serif';
-  ctx.fillText(over ? `Game Over: ${points} (press a key or swipe)` : `x${lives}  Score: ${points}`, 12, 12);
-}
+    function shootTongue() {
+      if (shooting || !running) return;
+      shooting = true;
+      pascal.classList.add('shoot');
+      setTimeout(checkHits, 100);
+      setTimeout(() => { pascal.classList.remove('shoot'); shooting = false; }, 250);
+    }
 
-// Controls: arrow keys, WASD, or swipe
-function steer(dir) {
-  if (!document.getElementById('pacmanModal').classList.contains('active')) return;
-  if (over) startPacman();
-  else if (dir) turn(flynn, dir);
-}
-const KEYS = { ArrowUp: 'U', KeyW: 'U', ArrowDown: 'D', KeyS: 'D', ArrowLeft: 'L', KeyA: 'L', ArrowRight: 'R', KeyD: 'R' };
-document.addEventListener('keyup', e => steer(KEYS[e.code]));
-document.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; touchY = e.changedTouches[0].clientY; });
-document.addEventListener('touchend', e => {
-  const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return;
-  steer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U'));
-});
+    function checkHits() {
+      const a = document.getElementById('tongue').getBoundingClientRect();
+      for (const t of [...things].reverse()) {
+        const b = t.el.getBoundingClientRect();
+        if (a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom) continue;
+        if (t.isBomb) {
+          running = false;
+          document.getElementById('finalScore').innerText = score;
+          gameOverScreen.style.display = 'flex';
+          return;
+        }
+        score += 10;
+        highScore = Math.max(score, highScore);
+        document.getElementById('score').innerText = score;
+        document.getElementById('highScore').innerText = highScore;
+        t.angle += Math.PI;
+      }
+    }
+
+    /* =============== PAC-MAN =============== */
+    const map = [
+      "XXXXXXXXXXXXXXXXXXX", "X        X        X", "X XX XXX X XXX XX X", "X                 X",
+      "X XX X XXXXX X XX X", "X    X       X    X", "XXXX XXXX XXXX XXXX", "OOOX X       X XOOO",
+      "XXXX X XXrXX X XXXX", "O       b o       O", "XXXX X XXXXX X XXXX", "OOOX X       X XOOO",
+      "XXXX X XXXXX X XXXX", "X        X        X", "X XX XXX X XXX XX X", "X  X     P     X  X",
+      "XX X X XXXXX X X XX", "X    X   X   X    X", "X XXXXXX X XXXXXX X", "X                 X",
+      "XXXXXXXXXXXXXXXXXXX"];
+    const TILE = 25;
+    const board = document.getElementById('board');
+    const ctx = board.getContext('2d');
+    board.width = 19 * TILE;
+    board.height = 21 * TILE;
+
+    function image(name) { const i = new Image(); i.src = `../Images/${name}`; return i; }
+    const wallImg = image('wall.pac.png'), flynnImg = image('Flynn.png');
+    const guy1Img = image('Guyone.png'), guy2Img = image('Guytwo.png');
+
+    let walls, foods, guys, flynn, points, lives, over, pacTimer, touchX, touchY;
+    const MOVES = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
+
+    const box = (x, y, w, h, img) => ({ x, y, w, h, img, startX: x, startY: y, dir: 'R', vx: 0, vy: 0 });
+    const touching = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    const hitsWall = thing => walls.some(wall => touching(thing, wall));
+
+    function setSpeed(thing, dir) {
+      thing.dir = dir;
+      thing.vx = MOVES[dir][0] * TILE / 4;
+      thing.vy = MOVES[dir][1] * TILE / 4;
+    }
+    function turn(thing, dir) {
+      const old = thing.dir;
+      setSpeed(thing, dir);
+      thing.x += thing.vx; thing.y += thing.vy;
+      if (hitsWall(thing)) { thing.x -= thing.vx; thing.y -= thing.vy; setSpeed(thing, old); }
+    }
+    const randomDir = () => 'UDLR'[Math.floor(Math.random() * 4)];
+
+    function loadMap() {
+      walls = []; foods = []; guys = [];
+      map.forEach((row, r) => [...row].forEach((ch, c) => {
+        const x = c * TILE, y = r * TILE;
+        if (ch === 'X') walls.push(box(x, y, TILE, TILE, wallImg));
+        if (ch === 'b') guys.push(box(x, y, TILE, TILE, guy1Img));
+        if (ch === 'o') guys.push(box(x, y, TILE, TILE, guy2Img));
+        if (ch === 'P') flynn = box(x, y, TILE, TILE, flynnImg);
+        if (ch === ' ') foods.push(box(x + 14, y + 14, 4, 4));
+      }));
+    }
+    function resetPositions() {
+      [flynn, ...guys].forEach(t => { t.x = t.startX; t.y = t.startY; t.vx = 0; t.vy = 0; });
+      guys.forEach(g => turn(g, randomDir()));
+    }
+    function startPacman() {
+      clearTimeout(pacTimer);
+      loadMap(); resetPositions();
+      points = 0; lives = 3; over = false;
+      pacLoop();
+    }
+    function openPacmanGame()  { document.getElementById('pacmanModal').classList.add('active'); startPacman(); }
+    function closePacmanGame() { document.getElementById('pacmanModal').classList.remove('active'); clearTimeout(pacTimer); }
+
+    function pacLoop() {
+      movePacman();
+      drawPacman();
+      if (!over) pacTimer = setTimeout(pacLoop, 50);
+    }
+    function movePacman() {
+      flynn.x += flynn.vx; flynn.y += flynn.vy;
+      if (hitsWall(flynn)) { flynn.x -= flynn.vx; flynn.y -= flynn.vy; }
+
+      for (const g of guys) {
+        if (touching(g, flynn)) {
+          lives -= 1;
+          if (lives === 0) { over = true; return; }
+          resetPositions();
+        }
+        if (g.y === TILE * 9 && g.dir !== 'U' && g.dir !== 'D') turn(g, 'U');
+        g.x += g.vx; g.y += g.vy;
+        if (hitsWall(g) || g.x <= 0 || g.x + g.w >= board.width) {
+          g.x -= g.vx; g.y -= g.vy;
+          turn(g, randomDir());
+        }
+      }
+
+      const eaten = foods.findIndex(f => touching(flynn, f));
+      if (eaten >= 0) { foods.splice(eaten, 1); points += 10; }
+      if (foods.length === 0) { loadMap(); resetPositions(); }
+    }
+    function drawPacman() {
+      ctx.clearRect(0, 0, board.width, board.height);
+      [flynn, ...guys, ...walls].forEach(t => ctx.drawImage(t.img, t.x, t.y, t.w, t.h));
+      ctx.fillStyle = 'white';
+      foods.forEach(f => ctx.fillRect(f.x, f.y, f.w, f.h));
+      ctx.font = '14px sans-serif';
+      ctx.fillText(over ? `Game Over: ${points} (press a key or swipe)` : `x${lives}  Score: ${points}`, 12, 12);
+    }
+
+    // Controls: arrow keys, WASD, or swipe
+    function steer(dir) {
+      if (!document.getElementById('pacmanModal').classList.contains('active')) return;
+      if (over) startPacman();
+      else if (dir) turn(flynn, dir);
+    }
+    const KEYS = { ArrowUp: 'U', KeyW: 'U', ArrowDown: 'D', KeyS: 'D', ArrowLeft: 'L', KeyA: 'L', ArrowRight: 'R', KeyD: 'R' };
+    document.addEventListener('keyup', e => steer(KEYS[e.code]));
+    document.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; touchY = e.changedTouches[0].clientY; });
+    document.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return;
+      steer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U'));
+    });
   </script>
 </body>
 </html>
