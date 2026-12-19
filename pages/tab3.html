@@ -1,4 +1,5 @@
-<!-- ================= TAB 3: Tab 3 ================= -->
+<!-- ================= TAB 3: Timeline ================= -->
+<link href="https://fonts.googleapis.com/css2?family=Indie+Flower&display=swap" rel="stylesheet">
 <div class="sheet divider tab3-divider" style="--color: hsl(318, 50%, 64%)">  
   <div class="page front">
     <button class="tab" style="top:28.57%" data-tab="3" aria-label="Tab 3">Timeline</button>
@@ -7,28 +8,55 @@
     <button class="tab" style="top:28.57%" data-tab="3" aria-label="Tab 3">Timeline</button>
   </div>
 </div>
+
 <div class="sheet">
-  <div class="page front">
-    <!-- TAB 3, page 1: type your things here -->
+  <div class="page front paper" style="padding:0; overflow:hidden; position:relative;">
+    <canvas id="tab3Canvas" width="800" height="1000" style="width:100%; height:100%; display:block; cursor:pointer;"></canvas>
   </div>
-  <div class="page back">
+  <div class="page back paper">
     <!-- TAB 3, page 2: type your things here -->
   </div>
 </div>
+
 <div class="sheet">
-  <div class="page front">
+  <div class="page front paper">
     <!-- TAB 3, page 3: type your things here -->
   </div>
-  <div class="page back">
+  <div class="page back paper">
     <!-- TAB 3, page 4: type your things here -->
   </div>
 </div>
+
 <div class="sheet">
-  <div class="page front">
+  <div class="page front paper">
     <!-- TAB 3, page 5: type your things here -->
   </div>
   <div class="page back paper">
     <!-- TAB 3, page 6: type your things here -->
   </div>
-  <div class="sheet divider" style="--color: hsl(318, 50%, 64%)"></div>
+</div>
+
+<!-- ================= TAB 3 POP UP ================= -->
+<div class="project-modal" id="kioskModal">
+  <div class="project-window">
+    <button class="project-close" onclick="closeProject('kioskModal')">×</button>
+    <h2>Kiosk Timeline</h2>
+    <p>date</p>
+  </div>
+</div>
+
+<div class="project-modal" id="websiteModal">
+  <div class="project-window">
+    <button class="project-close" onclick="closeProject('websiteModal')">×</button>
+    <h2>Website Timeline</h2>
+    <p>date</p>
+  </div>
+</div>
+
+<div class="project-modal" id="videoModal">
+  <div class="project-window">
+    <button class="project-close" onclick="closeProject('videoModal')">×</button>
+    <h2>Video Timeline</h2>
+    <p>date</p>
+  </div>
 </div>

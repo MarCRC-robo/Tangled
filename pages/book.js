@@ -108,3 +108,150 @@ const draw = () => coverArt(document.getElementById('coverCanvas').getContext('2
 window.refreshBookCover = draw;   // <-- add this line
 draw();
 document.fonts.load('700 100px "Berkshire Swash"').then(draw);
+
+/* =============== TAB 3: TIMELINE =============== */
+let language = "en"; // Change to "fr" for French
+
+function openProject(id) {
+  const modal = document.getElementById(id);
+  if (modal) modal.classList.add("active");
+}
+
+function closeProject(id) {
+  const modal = document.getElementById(id);
+  if (modal) modal.classList.remove("active");
+}
+
+function initTab3() {
+  const canvas = document.getElementById('tab3Canvas');
+  if (!canvas) return;
+  const g = canvas.getContext('2d');
+
+  let bgImg = null;
+  let titleImg = null;
+  let kioskImg = null;
+  let sitewebImg = null;
+  let videoImg = null;
+
+  function loadImg(src, cb) {
+    const img = new Image();
+    img.onload = () => cb(img);
+    img.onerror = () => console.error('Failed to load image:', src);
+    img.src = src;
+  }
+
+  loadImg('../Images/journal.png', img => { bgImg = img; draw(); });
+  loadImg(language === "fr" ? '../Images/titre.png' : '../Images/hobbies.png', img => { titleImg = img; draw(); });
+  loadImg('../Images/kiosk.T.png', img => { kioskImg = img; draw(); });
+  loadImg('../Images/siteweb.T.png', img => { sitewebImg = img; draw(); });
+  loadImg('../Images/video.T.png', img => { videoImg = img; draw(); });
+
+  function draw() {
+    g.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Base parchment fill
+    g.fillStyle = '#EADBB9';
+    g.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (bgImg) {
+      g.drawImage(bgImg, 0, 0, 800, 1000);
+    }
+
+    if (titleImg) {
+      g.drawImage(titleImg, 150, 70, 350, 130);
+    }
+
+    // KIOSK - Polaroid
+    if (kioskImg) {
+      g.save();
+      g.translate(160, 335);
+      g.rotate(-5 * Math.PI / 180);
+      g.fillStyle = "#f8dce5";
+      g.fillRect(-118, -103, 236, 240);
+      g.drawImage(kioskImg, -110, -95, 220, 190);
+      g.restore();
+    }
+
+    // WEBSITE - Polaroid
+    if (sitewebImg) {
+      g.save();
+      g.translate(460, 475);
+      g.rotate(5 * Math.PI / 180);
+      g.fillStyle = "#f8dce5";
+      g.fillRect(-118, -103, 236, 240);
+      g.drawImage(sitewebImg, -110, -95, 220, 190);
+      g.restore();
+    }
+
+    // VIDEO - Polaroid
+    if (videoImg) {
+      g.save();
+      g.translate(160, 705);
+      g.rotate(-6 * Math.PI / 180);
+      g.fillStyle = "#f8dce5";
+      g.fillRect(-118, -103, 236, 240);
+      g.drawImage(videoImg, -110, -95, 220, 190);
+      g.restore();
+    }
+
+    // POLAROID LABELS
+    g.save();
+    g.fillStyle = "#935100";
+    g.font = '18px "Indie Flower", cursive';
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+
+    // KIOSK label
+    g.save();
+    g.translate(160, 335);
+    g.rotate(-5 * Math.PI / 180);
+    g.fillText("KIOSK", 0, 117);
+    g.restore();
+
+    // WEBSITE label
+    g.save();
+    g.translate(460, 475);
+    g.rotate(5 * Math.PI / 180);
+    g.fillText("WEBSITE", 0, 117);
+    g.restore();
+
+    // VIDEO label
+    g.save();
+    g.translate(160, 705);
+    g.rotate(-4 * Math.PI / 180);
+    g.fillText("VIDEO", 0, 117);
+    g.restore();
+
+    // COMMENT
+    g.font = '25px "Indie Flower", cursive';
+    g.fillText("Click on rapunzel", 460, 695);
+    g.fillText("To view our progress!", 460, 720);
+
+    g.restore();
+  }
+
+  // MAKE THE POLAROIDS CLICKABLE (prevents page drag when clicking a card)
+  canvas.addEventListener('pointerdown', e => {
+    const rect = canvas.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
+    const y = ((e.clientY - rect.top) / rect.height) * canvas.height;
+
+    const hitKiosk   = Math.abs(x - 160) < 118 && Math.abs(y - 335) < 120;
+    const hitWebsite = Math.abs(x - 460) < 118 && Math.abs(y - 475) < 120;
+    const hitVideo   = Math.abs(x - 160) < 118 && Math.abs(y - 705) < 120;
+
+    if (hitKiosk || hitWebsite || hitVideo) {
+      e.stopPropagation();
+      if (hitKiosk) openProject('kioskModal');
+      if (hitWebsite) openProject('websiteModal');
+      if (hitVideo) openProject('videoModal');
+    }
+  });
+
+  // Redraw once the Indie Flower font finishes loading
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load('25px "Indie Flower"').then(draw);
+  }
+
+  draw();
+}

@@ -1,12 +1,12 @@
 /* Tab 2 becomes part of the open book */
 .tab2-divider .page.back {
-  background: #e9d9ad  center / cover;
+  background: #e7e1d2  center / cover;
 }
 .tab3-divider .page.back {
-  background: #e9d9ad  center / cover;
+  background: #e7e1d2  center / cover;
 }
 .tab4-divider .page.back {
-  background: #e9d9ad  center / cover;
+  background: #e7e1d2  center / cover;
 }
 /* ===== 1 The screen ===== */
 * { box-sizing: border-box; user-select: none; }
@@ -127,12 +127,25 @@ model-viewer {
 .map {
   position: absolute;
   top: 0;
-  width: 200%;                       /* two pages wide */
+  width: 200%;
   height: 100%;
   object-fit: cover;
+  pointer-events: none;
 }
-.map-left  { left: 0; }
-.map-right { left: -100%; }
+
+.map-left {
+  left: 0;
+}
+
+.map-right {
+  left: -100%;
+}
+
+.map-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
 .pin {
   position: absolute;
   width: 12%;
@@ -185,3 +198,48 @@ model-viewer {
 #game-restart-button { height: 50px; width: 150px; margin-top: 20px; border: 3px solid #d0ade6; border-radius: 8px;
   background: #9b5ab9; color: white; font-size: 20px; cursor: pointer; }
 #board { background: #001c0b; max-width: 100vw; max-height: 100vh; object-fit: contain; }
+
+/* ===== TAB 3 Timeline ===== */
+  .project-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(30, 20, 15, 0.75);
+    z-index: 3000;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .project-modal.active {
+    display: flex;
+  }
+
+  .project-window {
+    position: relative;
+    width: 75%;
+    height: 96%;
+    max-width: 900px;
+    overflow-y: auto;
+    background: #f8dce5;
+    padding: 40px;
+    box-sizing: border-box;
+  }
+
+  .project-window h2 {
+    font-family: Georgia, serif;
+    color: #935100;
+    text-align: center;
+  }
+
+  .project-close {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 32px;
+    color: #d58523;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
