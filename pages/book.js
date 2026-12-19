@@ -154,7 +154,7 @@ function initTab3() {
     g.fillRect(0, 0, canvas.width, canvas.height);
 
     if (bgImg) {
-      g.drawImage(bgImg, 0, 0, 800, 1000);
+      g.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
     }
 
     if (titleImg) {
@@ -256,4 +256,106 @@ function initTab3() {
   draw();
 }
 
-5
+/* =============== TAB 6: Aqua (3D Robot Viewer) =============== */
+function initTab6() {
+  const box = document.getElementById('robot-viewer-box');
+  if (!box || typeof THREE === 'undefined') return;
+
+  const MODEL_FOLDER = '../Models/';
+  const MTL_FILE = 'Untitled.mtl';
+  const OBJ_FILE = 'robot.obj';
+
+  /* Creates the tiny 3D WebGL renderer ("studio") */
+  const mvRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  mvRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  mvRenderer.outputEncoding = THREE.sRGBEncoding;
+  box.appendChild(mvRenderer.domElement);
+
+  const mvScene = new THREE.Scene();
+  const mvCamera = new THREE.PerspectiveCamera(34, 1, 0.01, 100);
+  mvCamera.position.set(0, 1.1, 2.7);
+  mvCamera.lookAt(0, 0, 0);
+
+  mvScene.add(new THREE.AmbientLight(0xffffff, 0.95));
+  mvScene.add(new THREE.HemisphereLight(0xfff9e6, 0x4a3560, 1.1));
+
+  const dir1 = new THREE.DirectionalLight(0xfff9e6, 1.2);
+  dir1.position.set(3, 5, 4);
+  mvScene.add(dir1);
+
+  const dir2 = new THREE.DirectionalLight(0xdcd0ea, 0.7);
+  dir2.position.set(-4, 2, -3);
+  mvScene.add(dir2);
+
+  const pivot = new THREE.Group();
+  mvScene.add(pivot);
+
+  const mtlLoader = new THREE.MTLLoader();
+  mtlLoader.setPath(MODEL_FOLDER);
+  mtlLoader.load(MTL_FILE, materials => {
+    materials.preload();
+
+    const objLoader = new THREE.OBJLoader();
+    objLoader.setMaterials(materials);
+    objLoader.setPath(MODEL_FOLDER);
+    objLoader.load(OBJ_FILE, obj => {
+      const bbox = new THREE.Box3().setFromObject(obj);
+      const center = bbox.getCenter(new THREE.Vector3());
+      const size = bbox.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z) || 1;
+      const scale = 1.45 / maxDim;
+
+      obj.scale.setScalar(scale);
+      obj.position.sub(center.multiplyScalar(scale));
+      pivot.add(obj);
+    });
+  });
+
+  function resizeViewer() {
+    const w = box.clientWidth;
+    const h = box.clientHeight;
+    if (w > 0 && h > 0) {
+      mvRenderer.setSize(w, h, false);
+      mvCamera.aspect = w / h;
+      mvCamera.updateProjectionMatrix();
+    }
+  }
+  resizeViewer();
+  window.addEventListener('resize', resizeViewer);
+  if (window.ResizeObserver) {
+    new ResizeObserver(resizeViewer).observe(box);
+  }
+
+  let isDragging = false;
+  let prevX = 0, prevY = 0;
+  box.addEventListener('pointerdown', e => {
+    isDragging = true;
+    prevX = e.clientX;
+    prevY = e.clientY;
+    box.setPointerCapture(e.pointerId);
+    e.stopPropagation();
+  });
+  box.addEventListener('pointermove', e => {
+    if (!isDragging) return;
+    pivot.rotation.y += (e.clientX - prevX) * 0.012;
+    pivot.rotation.x = Math.max(-0.6, Math.min(0.8, pivot.rotation.x + (e.clientY - prevY) * 0.01));
+    prevX = e.clientX;
+    prevY = e.clientY;
+    e.stopPropagation();
+  });
+  ['pointerup', 'pointercancel'].forEach(ev =>
+    box.addEventListener(ev, () => { isDragging = false; })
+  );
+
+  let lastFrame = performance.now();
+  function animateViewer(now) {
+    requestAnimationFrame(animateViewer);
+    const dt = (now - lastFrame) / 1000;
+    lastFrame = now;
+    if (!isDragging) {
+      pivot.rotation.y += THREE.MathUtils.degToRad(18) * dt;
+    }
+    mvRenderer.render(mvScene, mvCamera);
+  }
+  requestAnimationFrame(animateViewer);
+}
