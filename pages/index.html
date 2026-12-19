@@ -76,15 +76,15 @@
   <script src="cover.js"></script>
   <script src="book.js"></script>
   <script>
-    // Load tab1.html through tab7.html into the book (only once)
+   // Load tab1.html through tab7.html into the book (only once)
     const tabFiles = ['tab1.html', 'tab2.html', 'tab3.html', 'tab4.html', 'tab5.html', 'tab6.html', 'tab7.html'];
     Promise.all(tabFiles.map(file => fetch(file).then(res => res.text())))
       .then(pages => {
         book.insertAdjacentHTML('beforeend', pages.join(''));
         initBook();
+        initTab3(); // <-- add this line
         initTab4();
       });
-
     /* =============== TAB 4: MONICA  =============== */
     function initTab4() {
       const canvas = document.getElementById('tab4Canvas');
@@ -354,6 +354,10 @@
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return;
       steer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U'));
     });
+    
   </script>
+
+
 </body>
 </html>
+

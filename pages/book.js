@@ -105,7 +105,7 @@ function initBook() {
 
 // Draw the cover (coverArt comes from your cover.js), again once the font has loaded
 const draw = () => coverArt(document.getElementById('coverCanvas').getContext('2d'));
-window.refreshBookCover = draw;   // <-- add this line
+window.refreshBookCover = draw;
 draw();
 document.fonts.load('700 100px "Berkshire Swash"').then(draw);
 
@@ -255,3 +255,5 @@ function initTab3() {
 
   draw();
 }
+
+5
