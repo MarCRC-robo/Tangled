@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Classic Padlock</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #f3f4f6;
+      font-family: Inter, system-ui, sans-serif;
+    }
+    #canvas-box { position: fixed; inset: 0; cursor: grab; }
+    #canvas-box:active { cursor: grabbing; }
+    #canvas-box.hover { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="canvas-box"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    // 1. Scene, Camera (Front View) & Renderer
+    const box = document.getElementById('canvas-box');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.1, 100);
+    const defaultPos = new THREE.Vector3(0, 0.1, 7.6);
+    const defaultTarget = new THREE.Vector3(0, 0.1, 0);
+    camera.position.copy(defaultPos);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    box.appendChild(renderer.domElement);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(defaultTarget);
+    controls.enableDamping = true;
+    controls.minDistance = 2.8;
+    controls.maxDistance = 12;
+
+    // 2. Studio Lighting
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.9));
+    const keyLight = new THREE.DirectionalLight(0xfffaf0, 2.1);
+    keyLight.position.set(4.5, 6, 5.5);
+    scene.add(keyLight);
+
+    const fill = new THREE.DirectionalLight(0xe2e8f0, 1.1);
+    fill.position.set(-4.5, 2.5, -3.5);
+    scene.add(fill);
+
+    // 3. Materials
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xcbd2d9, metalness: 0.9, roughness: 0.3 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.88, roughness: 0.36 });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.97, roughness: 0.13 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.92, roughness: 0.22 });
+    const slotMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
+
+    // Helper for rounded rectangular shapes
+    function roundedRect(w, h, r) {
+      const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+      s.moveTo(x + r, y);
+      s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+      s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+      s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+      return s;
+    }
+
+    // 4. Build Model
+    const root = new THREE.Group();
+    root.scale.setScalar(0.82);
+    scene.add(root);
+
+    const clickables = [];
+    const add = (parent, geo, mat, pos = [0, 0, 0], clickable = false) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(...pos);
+      parent.add(m);
+      if (clickable) clickables.push(m);
+      return m;
+    };
+
+    // Mounting plate + 4 screws + staple hoop
+    const plate = new THREE.Group();
+    plate.position.set(0, 0.72, -0.34);
+    root.add(plate);
+
+    const plateGeo = new THREE.ExtrudeGeometry(roundedRect(1.55, 1.15, 0.1), {
+      depth: 0.12, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 4
+    }).center();
+    add(plate, plateGeo, steelMat);
+
+    [[-0.58, 0.38], [0.58, 0.38], [-0.58, -0.38], [0.58, -0.38]].forEach(([sx, sy]) => {
+      const screw = add(plate, new THREE.CylinderGeometry(0.065, 0.065, 0.05, 16), darkMat, [sx, sy, 0.075]);
+      screw.rotation.x = Math.PI / 2;
+      add(plate, new THREE.BoxGeometry(0.09, 0.018, 0.02), slotMat, [sx, sy, 0.098]);
+    });
+
+    const stapleCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.24, 0.02), new THREE.Vector3(0, 0.24, 0.56),
+      new THREE.Vector3(0, 0, 0.68), new THREE.Vector3(0, -0.24, 0.56),
+      new THREE.Vector3(0, -0.24, 0.02)
+    ]);
+    add(plate, new THREE.TubeGeometry(stapleCurve, 32, 0.072, 16, false), steelMat);
+
+    // Padlock body
+    const lock = new THREE.Group();
+    lock.position.set(0, -0.32, 0.06);
+    root.add(lock);
+
+    const bodyGeo = new THREE.ExtrudeGeometry(roundedRect(1.38, 1.18, 0.16), {
+      depth: 0.46, bevelEnabled: true, bevelThickness: 0.055, bevelSize: 0.05, bevelSegments: 5
+    }).center();
+    add(lock, bodyGeo, brassMat, [0, 0, 0], true);
+
+    [-0.38, 0.38].forEach((cx) =>
+      add(lock, new THREE.CylinderGeometry(0.125, 0.135, 0.08, 20), darkMat, [cx, 0.62, 0])
+    );
+
+    // Center keyhole
+    const frontZ = 0.285;
+    add(lock, new THREE.TorusGeometry(0.24, 0.035, 16, 36), darkMat, [0, -0.02, frontZ + 0.012]);
+    const plug = add(lock, new THREE.CylinderGeometry(0.22, 0.22, 0.04, 32), steelMat, [0, -0.02, frontZ + 0.005], true);
+    plug.rotation.x = Math.PI / 2;
+    add(lock, new THREE.BoxGeometry(0.068, 0.3, 0.05), slotMat, [0, -0.02, frontZ + 0.012]);
+
+    // Shackle (pivoted on left leg)
+    const shacklePivot = new THREE.Group();
+    shacklePivot.position.set(-0.38, 0.57, 0);
+    lock.add(shacklePivot);
+
+    const shackleCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, -0.35, 0), new THREE.Vector3(0, 0.3, 0),
+      new THREE.Vector3(0.06, 0.54, 0), new THREE.Vector3(0.38, 0.66, 0),
+      new THREE.Vector3(0.7, 0.54, 0), new THREE.Vector3(0.76, 0.3, 0),
+      new THREE.Vector3(0.76, -0.22, 0)
+    ]);
+    add(shacklePivot, new THREE.TubeGeometry(shackleCurve, 48, 0.088, 20, false), chromeMat, [0, 0, 0], true);
+
+    // Pre-inserted Key (pivots around Z-axis in center keyhole)
+    const keyPivot = new THREE.Group();
+    keyPivot.position.set(0, -0.02, frontZ + 0.01);
+    lock.add(keyPivot);
+
+    add(keyPivot, new THREE.BoxGeometry(0.042, 0.16, 0.56), chromeMat, [0, 0, 0.24], true);
+    add(keyPivot, new THREE.BoxGeometry(0.075, 0.22, 0.05), chromeMat, [0, 0, 0.46]);
+    add(keyPivot, new THREE.BoxGeometry(0.06, 0.16, 0.12), chromeMat, [0, 0, 0.51]);
+    const bow = add(keyPivot, new THREE.TorusGeometry(0.24, 0.052, 16, 36), chromeMat, [0, 0, 0.72], true);
+    bow.rotation.y = Math.PI / 2;
+    bow.scale.set(1, 1, 0.78);
+
+    // 5. State & Interaction
+    let unlocked = false, target = 0, progress = 0;
+
+    function toggle() {
+      unlocked = !unlocked;
+      target = unlocked ? 1 : 0;
+    }
+
+    const raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2();
+    let downX = 0, downY = 0;
+    const hitCheck = (e) => {
+      mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+      raycaster.setFromCamera(mouse, camera);
+      return raycaster.intersectObjects(clickables).length > 0;
+    };
+
+    renderer.domElement.onpointerdown = (e) => { downX = e.clientX; downY = e.clientY; };
+    renderer.domElement.onpointermove = (e) => box.classList.toggle('hover', hitCheck(e));
+    renderer.domElement.onpointerup = (e) => {
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6 && hitCheck(e)) toggle();
+    };
+    window.onresize = () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    };
+
+    // 6. Animation Loop
+    const easeOut = (t) => 1 - (1 - t) ** 3;
+    const clamp = THREE.MathUtils.clamp;
+    const clock = new THREE.Clock();
+
+    (function animate() {
+      requestAnimationFrame(animate);
+      progress += (target - progress) * Math.min(clock.getDelta() * 6, 1);
+
+      keyPivot.rotation.z = -easeOut(clamp(progress / 0.45, 0, 1)) * (Math.PI / 2);
+      shacklePivot.position.y = 0.57 + easeOut(clamp((progress - 0.3) / 0.42, 0, 1)) * 0.34;
+      shacklePivot.rotation.y = -easeOut(clamp((progress - 0.55) / 0.45, 0, 1)) * (Math.PI * 0.52);
+
+      controls.update();
+      renderer.render(scene, camera);
+    })();
+  </script>
+</body>
+</html>
