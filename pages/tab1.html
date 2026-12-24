@@ -1,38 +1,34 @@
 <!-- ================= TAB 1: Credits ================= -->
+
+<!-- Sheet 1: Pink Credits Divider -->
 <div class="sheet divider" style="--color: hsl(345, 50%, 64%)">
   <div class="page front">
-    <div style="position:absolute;top:45%;width:100%;text-align:center;color:#e7e1d2">Your 3D model goes here</div>
     <button class="tab" style="top:0.00%" data-tab="1" aria-label="Credits">Credits</button>
   </div>
   <div class="page back">
     <button class="tab" style="top:0.00%" data-tab="1" aria-label="Credits">Credits</button>
   </div>
 </div>
+
+<!-- Sheet 2: Sponsors (front) & Artists (back) -->
 <div class="sheet">
-  <div class="page front paper">  
+  <div class="page front paper" style="padding:0;">
+    <canvas id="tab1SponsorsCanvas" width="1000" height="1500" style="width:100%; height:100%; display:block;"></canvas>
   </div>
-  <div class="page back paper">
-    <!-- TAB 1, page 2: type your things here -->
+  <div class="page back paper" style="padding:0;">
+    <canvas id="tab1ArtistsCanvas" width="1000" height="1500" style="width:100%; height:100%; display:block;"></canvas>
   </div>
 </div>
+
+<!-- Sheet 3: AI Credits (front) & blank (back) -->
 <div class="sheet">
-  <div class="page front paper">
-    <!-- TAB 1, page 3: type your things here -->
+  <div class="page front paper" style="padding:0;">
+    <canvas id="tab1AiCanvas" width="1000" height="1500" style="width:100%; height:100%; display:block;"></canvas>
   </div>
   <div class="page back paper">
     <!-- TAB 1, page 4: type your things here -->
   </div>
 </div>
-<div class="sheet">
-  <div class="page front paper">
-    <!-- TAB 1, page 5: type your things here -->
-  </div>
-  <div class="page back paper">
-    <!-- TAB 1, page 6: type your things here -->
-  </div>
-</div>
 
-<script>
-  /* =============== TAB 1: CREDITS JS =============== */
-  // Put your Credits / 3D model JavaScript here
-</script>
+
+</div>

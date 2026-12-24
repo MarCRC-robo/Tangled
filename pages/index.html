@@ -83,12 +83,13 @@
     // Load tab1.html through tab7.html into the book (only once)
     const tabFiles = ['tab1.html', 'tab2.html', 'tab3.html', 'tab4.html', 'tab6.html', 'tab7.html'];
 Promise.all(tabFiles.map(file => fetch(file, { cache: 'no-store' }).then(res => res.text()))).then(pages => {
-        book.insertAdjacentHTML('beforeend', pages.join(''));
-        initBook();
-        initTab3();
-        initTab4();
-        initTab6();
-      });
+  book.insertAdjacentHTML('beforeend', pages.join(''));
+  initBook();
+  initTab1(); 
+  initTab3();
+  initTab4();
+  initTab6();
+});
 
     /* =============== TAB 4: MONICA  =============== */
     function initTab4() {
@@ -97,7 +98,7 @@ Promise.all(tabFiles.map(file => fetch(file, { cache: 'no-store' }).then(res => 
       const ctx = canvas.getContext('2d');
 
       const imagePaths = [
-        '../Images/Monica.png',
+        '../Images/Monica.png ',
         '../Images/Jeslyn.png'
       ];
 

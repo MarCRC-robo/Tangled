@@ -56,9 +56,13 @@ body {
   overflow: hidden;
   background: #e9d9ad;
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(1px);        /* keeps canvas visible during 3D flip */
   cursor: pointer;
 }
-.page.back { transform: rotateY(180deg); }
+.page.back {
+  transform: rotateY(180deg) translateZ(1px);
+}
 .page img { pointer-events: none; }
 
 .paper { background: #e9d9ad; }
