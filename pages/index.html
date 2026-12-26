@@ -1,373 +1,787 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Manuel</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="book.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manuel</title>
+<link href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@1,700&family=Berkshire+Swash&display=swap" rel="stylesheet">
+<style>
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #4c335e, #1a1024);
+  font-family: Georgia, serif;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+  color: #f3e6ff;
+  letter-spacing: .08em;
+  font-size: 14px;
+  pointer-events: none;
+  transition: opacity .6s;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* Mobile-specific styling */
+@media (max-width: 768px) {
+  #hint {
+    font-size: 17px;
+    padding: 0 20px;
+    bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+  }
+}
+</style>
 </head>
 <body>
-<p id="hint" data-en="Drag the cover to open the book" data-fr="Faites glisser la couverture pour ouvrir le livre">
-  Drag the cover to open the book
-</p>
+<div id="hint">Drag the cover to open the book, or tap a colored tab</div>
+<div id="dbg" style="position:fixed;left:8px;top:8px;color:#fff;font:12px monospace;pointer-events:none;text-shadow:0 1px 3px #000"></div>
 
-<button id="langBtn" onclick="toggleLanguage()" aria-label="Switch language">FR</button>
-
-  <div id="book" class="closed">
-    <div class="back-cover"></div>
-
-    <!-- ================= FRONT COVER ================= -->
-    <div class="sheet cover">
-      <div class="page front"><canvas id="coverCanvas" width="1024" height="1448"></canvas></div>
-      <div class="page back"></div>
-      <!-- the four sides of the thick cover (you only see them while it turns) -->
-      <div class="edge edge-fore"></div>
-      <div class="edge edge-top"></div>
-      <div class="edge edge-bottom"></div>
-      <div class="edge edge-spine"></div>
-    </div>
-
-    <!-- tab1.html through tab7.html will be inserted right here -->
-  </div>
-
-  <!-- ================= GAME WINDOWS ================= -->
-  <div class="game-modal" id="pacmanModal">
-    <span class="close-btn" onclick="closePacmanGame()">×</span>
-    <canvas id="board"></canvas>
-  </div>
-
-  <div class="game-modal" id="gameModal">
-    <span class="close-btn" onclick="closePascalGame()">×</span>
-    <div class="game-container" id="gameContainer">
-      <div class="score-board">Score: <span id="score">0</span> | High Score: <span id="highScore">0</span></div>
-      <div class="pascal-wrapper" id="pascal" onclick="shootTongue()">
-        <img src="../Images/pascal game.png" alt="Pascal" class="pascal-img">
-        <div class="tongue" id="tongue"></div>
-      </div>
-      <div class="game-over-screen" id="gameOverScreen">
-        <h1>GAME OVER</h1>
-        <p>You hit a bomb!</p>
-        <p>Final Score: <span id="finalScore">0</span></p>
-        <button class="restart-btn" onclick="restartPascalGame()">Play Again</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="game-modal" id="tttModal">
-    <span class="close-btn" onclick="closeTTT()">×</span>
-    <div class="ttt-modal-content">
-      <h1>Tic Tac Toe</h1>
-      <div id="ttt-status">Player X's turn</div>
-      <div id="game-board">
-        <div data-cell-index="0" class="game-cell"></div>
-        <div data-cell-index="1" class="game-cell"></div>
-        <div data-cell-index="2" class="game-cell"></div>
-        <div data-cell-index="3" class="game-cell"></div>
-        <div data-cell-index="4" class="game-cell"></div>
-        <div data-cell-index="5" class="game-cell"></div>
-        <div data-cell-index="6" class="game-cell"></div>
-        <div data-cell-index="7" class="game-cell"></div>
-        <div data-cell-index="8" class="game-cell"></div>
-      </div>
-      <button id="game-restart-button" onclick="restartTTT()">Restart</button>
-    </div>
-  </div>
-<!-- ================= TAB 4 POPUP ================= -->
-<div class="modal" id="tab4Modal" onclick="if (event.target === this) closeTab4Modal()">
-  <div class="modal-content">
-    <span class="close" onclick="closeTab4Modal()">×</span>
-    <img id="tab4PopupImg" class="popup-image" src="" alt="">
-    <h1 id="tab4PopupTitle"></h1>
-    <p id="tab4PopupText"></p>
-  </div>
-</div>
-
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/MTLLoader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
-  <script src="cover.js"></script>
-  <script src="book.js"></script>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
 <script>
-  const tabFiles = ['tab1.html', 'tab2.html', 'tab3.html', 'tab4.html', 'tab6.html', 'tab7.html'];
-  Promise.all(tabFiles.map(file => fetch(file, { cache: 'no-store' }).then(res => res.text()))).then(pages => {
-    book.insertAdjacentHTML('beforeend', pages.join(''));
-    initBook();
-    initTab1();
-    initTab6();
-  });
-    /* =============== TAB 4: MONICA  =============== */
-    function initTab4() {
-      const canvas = document.getElementById('tab4Canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
+(() => {
+  const SECTION_CONTENT = {
+    1: {
+      leftTitle: "Section I",
+      leftBody: "Welcome to the first chapter of Manuel.\n\nTap any colored tab along the edge to flip directly to that section, or drag the pages yourself.",
+      rightTitle: "Credits & Intro",
+      rightBody: "Every page in this book is rendered live in 3D.\n\nYou can edit the text for all 7 sections at the top of the script."
+    },
+    2: {
+      leftTitle: "Section II",
+      leftBody: "The Second Chapter\n\nWrite your story, notes, or lore for the second tab section here.",
+      rightTitle: "Details",
+      rightBody: "Line breaks using \\n automatically start a new paragraph on the parchment page."
+    },
+    3: {
+      leftTitle: "Section III",
+      leftBody: "The Third Chapter\n\nThis is the left-hand page of Section 3.",
+      rightTitle: "Notes & Lore",
+      rightBody: "And this is the facing right-hand page of Section 3."
+    },
+    4: {
+      leftTitle: "Section IV",
+      leftBody: "The Fourth Chapter\n\nHalfway through the book. Add your fourth topic here.",
+      rightTitle: "Observations",
+      rightBody: "Customize titles and paragraphs freely for each spread."
+    },
+    5: {
+      leftTitle: "Section V",
+      leftBody: "The Fifth Chapter\n\nYour fifth section content goes right here.",
+      rightTitle: "Archives",
+      rightBody: "Keep each paragraph concise so it fits cleanly inside the page margins."
+    },
+    6: {
+      leftTitle: "Section VI",
+      leftBody: "The Sixth Chapter\n\nAlmost at the end of the manual.",
+      rightTitle: "Appendices",
+      rightBody: "Add formulas, rules, or extra notes on this page."
+    },
+    7: {
+      leftTitle: "Section VII",
+      leftBody: "Final Chapter\n\nYou have reached the seventh and final tab section.",
+      rightTitle: "Colophon",
+      rightBody: "Drag the pages back to the right or click Tab 1 to return to the beginning."
+    }
+  };
 
-      const imagePaths = [
-        '../Images/Monica.png ',
-        '../Images/Jeslyn.png'
-      ];
+  const W = 1, H = 1.42, SEG = 14, N = 29, GAP = .0035, BASE = .004, T = .05, W1 = 1.04, H1 = 1.46;
+  const PW = .96, TW = 1.02;
+  const TOP = BASE + GAP * (N - 1);
+  const MODEL_SIZE = 0.5;
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const coarse = matchMedia('(pointer:coarse)').matches;
 
-      const positions = [
-        { x: 50, y: 40, width: 350, height: 400, rotation: -10 },
-        { x: 140, y: 310, width: 350, height: 400, rotation: 13 }
-      ];
+  const renderer = new THREE.WebGLRenderer({ antialias: !coarse, powerPreference: 'high-performance' });
+  let pr = Math.min(devicePixelRatio, coarse ? 1.25 : 1.5);
+  renderer.setPixelRatio(pr);
+  renderer.outputEncoding = THREE.sRGBEncoding;
 
-      let loadedImages = [null, null];
+  const cv = renderer.domElement;
+  document.body.appendChild(cv);
+  const hint = document.getElementById('hint');
 
-      function drawCards() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, .1, 50);
 
-        positions.forEach((pos, i) => {
-          const img = loadedImages[i];
-          if (img) {
-            ctx.save();
-            ctx.translate(pos.x + pos.width / 2, pos.y + pos.height / 2);
-            ctx.rotate(pos.rotation * Math.PI / 180);
-            ctx.drawImage(img, -pos.width / 2, -pos.height / 2, pos.width, pos.height);
-            ctx.restore();
-          }
-        });
+  // Backdrop
+  {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const x = c.getContext('2d');
+    const q = x.createRadialGradient(64, 64, 5, 64, 64, 100);
+    q.addColorStop(0, '#5a3d70');
+    q.addColorStop(1, '#1c1126');
+    x.fillStyle = q;
+    x.fillRect(0, 0, 128, 128);
+    const bt = new THREE.CanvasTexture(c);
+    bt.encoding = THREE.sRGBEncoding;
+    scene.background = bt;
+  }
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x7c5a99, 1.1));
+  const sun = new THREE.DirectionalLight(0xfff9e6, 1.1);
+  sun.position.set(-2, 4, 3);
+  scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xe9d5ff, 0.8);
+  fill.position.set(3, 2, -2);
+  scene.add(fill);
+
+  const book = new THREE.Group();
+  scene.add(book);
+
+  function rnd(s) {
+    return () => (s = (s * 16807) % 2147483647) / 2147483647;
+  }
+
+  function tex(draw, w = 512, h = 724) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const g = c.getContext('2d');
+    draw(g);
+    const t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    t.needsUpdate = true;
+    t.redraw = () => {
+      g.clearRect(0, 0, w, h);
+      draw(g);
+      t.needsUpdate = true;
+    };
+    return t;
+  }
+
+  function endpaper(g) {
+    const grad = g.createRadialGradient(256, 362, 40, 256, 362, 480);
+    grad.addColorStop(0, '#d7bdf2');
+    grad.addColorStop(0.65, '#b68ee0');
+    grad.addColorStop(1, '#9467c4');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 512, 724);
+    const r = rnd(21);
+    for (let i = 0; i < 8000; i++) {
+      g.fillStyle = r() > 0.5 ? 'rgba(255,255,255,0.03)' : 'rgba(65,30,100,0.035)';
+      g.fillRect(r() * 512, r() * 724, 2, 2);
+    }
+  }
+
+  function coverArt(g) {
+    const w = 1024, h = 1448, TAU = Math.PI * 2, r = rnd(42);
+    const bgGrad = g.createRadialGradient(w * 0.48, h * 0.46, 80, w / 2, h / 2, 920);
+    bgGrad.addColorStop(0, '#dfc6f7');
+    bgGrad.addColorStop(0.55, '#b98ee3');
+    bgGrad.addColorStop(1, '#875ab3');
+    g.fillStyle = bgGrad;
+    g.fillRect(0, 0, w, h);
+
+    for (let i = 0; i < 42000; i++) {
+      const a = r();
+      g.fillStyle = a > 0.5 ? 'rgba(255, 248, 255, 0.035)' : 'rgba(60, 25, 95, 0.045)';
+      g.fillRect(r() * w, r() * h, 2, 2);
+    }
+
+    const goldG = (y0, y1) => {
+      const q = g.createLinearGradient(0, y0, 0, y1);
+      q.addColorStop(0, '#fff4c2');
+      q.addColorStop(0.28, '#e3b84c');
+      q.addColorStop(0.65, '#a87a1c');
+      q.addColorStop(1, '#634308');
+      return q;
+    };
+    const bronzeG = (y0, y1) => {
+      const q = g.createLinearGradient(0, y0, 0, y1);
+      q.addColorStop(0, '#c7973e');
+      q.addColorStop(0.5, '#7a5214');
+      q.addColorStop(1, '#3d2405');
+      return q;
+    };
+
+    const gold = goldG(0, h);
+    const bronze = bronzeG(0, h);
+
+    g.save();
+    g.strokeStyle = bronze;
+    g.lineWidth = 8;
+    g.strokeRect(30, 30, w - 60, h - 60);
+    g.strokeStyle = gold;
+    g.lineWidth = 4.5;
+    g.strokeRect(42, 42, w - 84, h - 84);
+    g.strokeStyle = 'rgba(70, 35, 95, 0.45)';
+    g.lineWidth = 3;
+    g.strokeRect(54, 54, w - 108, h - 108);
+    g.strokeStyle = gold;
+    g.lineWidth = 3;
+    g.strokeRect(64, 64, w - 128, h - 128);
+    g.strokeStyle = bronze;
+    g.lineWidth = 2;
+    g.setLineDash([10, 6]);
+    g.strokeRect(76, 76, w - 152, h - 152);
+    g.setLineDash([]);
+    g.restore();
+
+    function drawBaroqueCorner(cx, cy, sx, sy) {
+      g.save();
+      g.translate(cx, cy);
+      g.scale(sx, sy);
+      g.fillStyle = bronze;
+      g.strokeStyle = gold;
+      g.lineWidth = 4;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(245, 0);
+      g.bezierCurveTo(205, 52, 142, 66, 112, 112);
+      g.bezierCurveTo(66, 142, 52, 205, 0, 245);
+      g.closePath();
+      g.fill();
+      g.stroke();
+
+      g.fillStyle = gold;
+      for (let k = 0; k < 6; k++) {
+        const ang = (k * Math.PI) / 3;
+        g.beginPath();
+        g.ellipse(42 + Math.cos(ang) * 14, 42 + Math.sin(ang) * 14, 11, 6, ang, 0, TAU);
+        g.fill();
       }
-
-      imagePaths.forEach((path, i) => {
-        const img = new Image();
-        img.onload = () => {
-          loadedImages[i] = img;
-          drawCards();
-        };
-        img.onerror = () => {
-          console.error('Failed to load image:', path);
-        };
-        img.src = path;
-      });
-    }
-  </script>
-  <script>
-    /* =============== TIC TAC TOE =============== */
-    const cells = document.querySelectorAll('.game-cell');
-    const tttStatus = document.getElementById('ttt-status');
-    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-    let player = 'X';
-    let playing = true;
-
-    function openTTT()  { document.getElementById('tttModal').classList.add('active'); restartTTT(); }
-    function closeTTT() { document.getElementById('tttModal').classList.remove('active'); }
-
-    function restartTTT() {
-      player = 'X';
-      playing = true;
-      tttStatus.innerText = "Player X's turn";
-      cells.forEach(cell => { cell.innerText = ''; cell.classList.remove('winning-game-cell'); });
+      g.restore();
     }
 
-    cells.forEach(cell => cell.addEventListener('click', () => {
-      if (cell.innerText !== '' || !playing) return;
-      cell.innerText = player;
+    drawBaroqueCorner(64, 64, 1, 1);
+    drawBaroqueCorner(w - 64, 64, -1, 1);
+    drawBaroqueCorner(64, h - 64, 1, -1);
+    drawBaroqueCorner(w - 64, h - 64, -1, -1);
 
-      const line = wins.find(w => w.every(i => cells[i].innerText === player));
-      if (line) {
-        line.forEach(i => cells[i].classList.add('winning-game-cell'));
-        tttStatus.innerText = `Player ${player} Wins!`;
-        playing = false;
-      } else if ([...cells].every(c => c.innerText !== '')) {
-        tttStatus.innerText = "It's a Draw!";
-        playing = false;
-      } else {
-        player = player === 'X' ? 'O' : 'X';
-        tttStatus.innerText = `Player ${player}'s turn`;
-      }
-    }));
+    g.save();
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const title = 'Manuel';
+    const fontSize = 192;
+    g.font = `700 ${fontSize}px "Berkshire Swash", "Almendra", Georgia, serif`;
+    const cx = w / 2;
+    const cy = h / 2;
 
-    /* =============== PASCAL =============== */
-    const pascal = document.getElementById('pascal');
-    const gameOverScreen = document.getElementById('gameOverScreen');
-    let things = [];
-    let score = 0, highScore = 0, angle = 0;
-    let shooting = false, running = false, frameId;
+    g.lineJoin = 'round';
+    g.lineCap = 'round';
+    g.shadowColor = 'rgba(42, 14, 68, 0.65)';
+    g.shadowBlur = 22;
+    g.shadowOffsetY = 12;
+    g.lineWidth = 18;
+    g.strokeStyle = '#3d2206';
+    g.strokeText(title, cx, cy + 5);
 
-    function openPascalGame()  { document.getElementById('gameModal').classList.add('active'); restartPascalGame(); }
-    function closePascalGame() { document.getElementById('gameModal').classList.remove('active'); running = false; }
+    g.shadowColor = 'transparent';
+    const textGrad = g.createLinearGradient(0, cy - 80, 0, cy + 80);
+    textGrad.addColorStop(0.0, '#fffbe0');
+    textGrad.addColorStop(0.28, '#f5d26b');
+    textGrad.addColorStop(0.55, '#c99324');
+    textGrad.addColorStop(1.0, '#e8be54');
+    g.fillStyle = textGrad;
+    g.fillText(title, cx, cy);
+    g.restore();
+  }
 
-    function restartPascalGame() {
-      score = 0;
-      running = true;
-      shooting = false;
-      document.getElementById('score').innerText = 0;
-      gameOverScreen.style.display = 'none';
+  const purpleCoverMat = new THREE.MeshStandardMaterial({ color: 0xa578d1, roughness: 0.55, metalness: 0.08 });
+  const coverTex = tex(coverArt, 1024, 1448);
+  const endTex = tex(endpaper);
+  const endFlip = tex(endpaper);
+  endFlip.repeat.set(-1, -1);
+  endFlip.offset.set(1, 1);
 
-      things.forEach(t => t.el.remove());
-      things = [];
-      for (let i = 0; i < 8; i++) {
-        const isBomb = i % 3 === 0;
-        const el = document.createElement('img');
-        el.src = isBomb ? '../Images/bomb game.png' : '../Images/fly.png';
-        el.className = isBomb ? 'bomb' : 'fly';
-        document.getElementById('gameContainer').appendChild(el);
-        things.push({ el, isBomb,
-          angle: (i / 8) * Math.PI * 2,
-          radius: 180 + (i % 3) * 70,
-          speed: (isBomb ? -0.015 : 0.02) * (i % 2 === 0 ? 1 : -1) });
-      }
-      cancelAnimationFrame(frameId);
-      pascalLoop();
-    }
+  const mat = m => new THREE.MeshBasicMaterial(m);
 
-    function pascalLoop() {
-      if (!running) return;
-      if (!shooting) {
-        angle = (angle + 1.5) % 360;
-        pascal.style.transform = `rotate(${angle}deg)`;
-      }
-      things.forEach(t => {
-        t.angle += t.speed;
-        t.el.style.left = `${innerWidth / 2 + Math.cos(t.angle) * t.radius - 15}px`;
-        t.el.style.top  = `${innerHeight / 2 + Math.sin(t.angle) * t.radius - 15}px`;
-      });
-      frameId = requestAnimationFrame(pascalLoop);
-    }
+  const cp = new THREE.Group();
+  const front = new THREE.Mesh(
+    new THREE.BoxGeometry(W1, T, H1),
+    [purpleCoverMat, purpleCoverMat, mat({ map: coverTex }), mat({ map: endFlip }), purpleCoverMat, purpleCoverMat]
+  );
+  front.position.set(W1 / 2, T / 2, 0);
+  cp.add(front);
+  book.add(cp);
 
-    function shootTongue() {
-      if (shooting || !running) return;
-      shooting = true;
-      pascal.classList.add('shoot');
-      setTimeout(checkHits, 100);
-      setTimeout(() => { pascal.classList.remove('shoot'); shooting = false; }, 250);
-    }
+  const back = new THREE.Mesh(
+    new THREE.BoxGeometry(W1, T, H1),
+    [purpleCoverMat, purpleCoverMat, mat({ map: endTex }), purpleCoverMat, purpleCoverMat, purpleCoverMat]
+  );
+  back.position.set(W1 / 2, -T / 2, 0);
+  book.add(back);
 
-    function checkHits() {
-      const a = document.getElementById('tongue').getBoundingClientRect();
-      for (const t of [...things].reverse()) {
-        const b = t.el.getBoundingClientRect();
-        if (a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom) continue;
-        if (t.isBomb) {
-          running = false;
-          document.getElementById('finalScore').innerText = score;
-          gameOverScreen.style.display = 'flex';
-          return;
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(.02, T, H1), purpleCoverMat);
+  strip.position.set(0, -T / 2, 0);
+  book.add(strip);
+
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(.025, 1, H1), purpleCoverMat);
+  book.add(spine);
+
+  const gutterTex = (() => {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 4;
+    const g = c.getContext('2d');
+    const q = g.createLinearGradient(0, 0, 256, 0);
+    q.addColorStop(0, '#8f86a6');
+    q.addColorStop(.015, '#a79fbb');
+    q.addColorStop(.08, '#d4cee1');
+    q.addColorStop(.22, '#ffffff');
+    q.addColorStop(1, '#ffffff');
+    g.fillStyle = q;
+    g.fillRect(0, 0, 256, 4);
+    const t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    return t;
+  })();
+  const gutterTexL = gutterTex.clone();
+  gutterTexL.repeat.set(-1, 1);
+  gutterTexL.offset.set(1, 0);
+  gutterTexL.needsUpdate = true;
+
+  const stripeTex = (() => {
+    const c = document.createElement('canvas');
+    c.width = 8; c.height = (N - 1) * 4;
+    const g = c.getContext('2d');
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, 8, c.height);
+    g.fillStyle = 'rgba(120,108,145,.28)';
+    for (let k = 0; k < N - 1; k++) g.fillRect(0, k * 4 + 3, 8, 1);
+    const t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    return t;
+  })();
+  const sideMat = new THREE.MeshBasicMaterial({ map: stripeTex });
+  const topR = new THREE.MeshBasicMaterial({ color: 0xffffff, map: gutterTex });
+  const topL = new THREE.MeshBasicMaterial({ color: 0xffffff, map: gutterTexL });
+  const rBlock = new THREE.Mesh(new THREE.BoxGeometry(PW, 1, H), [sideMat, sideMat, topR, topR, sideMat, sideMat]);
+  const lBlock = new THREE.Mesh(new THREE.BoxGeometry(PW, 1, H), [sideMat, sideMat, topL, topL, sideMat, sideMat]);
+  rBlock.position.x = PW / 2;
+  lBlock.position.x = -PW / 2;
+  book.add(rBlock, lBlock);
+
+  const PGW = 640, PGH = Math.round(PGW * H / PW);
+  const pageCanvas = () => { const c = document.createElement('canvas'); c.width = PGW; c.height = PGH; return c; };
+  const baseP = pageCanvas();
+  const mkTex = c => { const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
+
+  function paintParchmentBase(c) {
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(PGW * 0.5, PGH * 0.5, 40, PGW * 0.5, PGH * 0.5, PGH * 0.7);
+    grad.addColorStop(0, '#f5ebd1');
+    grad.addColorStop(0.7, '#e9d9ad');
+    grad.addColorStop(1, '#d8c28c');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, PGW, PGH);
+  }
+  paintParchmentBase(baseP);
+
+  function gutterShade(g, fromRight) {
+    const q = fromRight ? g.createLinearGradient(PGW, 0, 0, 0) : g.createLinearGradient(0, 0, PGW, 0);
+    q.addColorStop(0, '#8f86a6');
+    q.addColorStop(.015, '#a79fbb');
+    q.addColorStop(.08, '#d4cee1');
+    q.addColorStop(.22, '#ffffff');
+    q.addColorStop(1, '#ffffff');
+    g.globalCompositeOperation = 'multiply';
+    g.fillStyle = q;
+    g.fillRect(0, 0, PGW, PGH);
+    g.globalCompositeOperation = 'source-over';
+  }
+
+  function createTextPageTexture(title, body, isLeftPage, accentColor) {
+    const c = pageCanvas();
+    const g = c.getContext('2d');
+    g.drawImage(baseP, 0, 0);
+
+    g.strokeStyle = 'rgba(115, 73, 14, 0.35)';
+    g.lineWidth = 3;
+    g.strokeRect(42, 46, PGW - 84, PGH - 92);
+
+    g.fillStyle = accentColor;
+    g.fillRect(64, 72, PGW - 128, 6);
+
+    g.fillStyle = '#3d2206';
+    g.font = 'bold 42px Georgia, serif';
+    g.textAlign = 'left';
+    g.fillText(title || '', 64, 132);
+
+    g.fillStyle = '#2b1804';
+    g.font = '25px Georgia, serif';
+    const maxWidth = PGW - 128;
+    const lineHeight = 36;
+    let y = 195;
+
+    (body || '').split('\n').forEach(para => {
+      if (para.trim() === '') { y += lineHeight * 0.6; return; }
+      const words = para.split(' ');
+      let line = '';
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        if (g.measureText(testLine).width > maxWidth && n > 0) {
+          g.fillText(line, 64, y);
+          line = words[n] + ' ';
+          y += lineHeight;
+        } else {
+          line = testLine;
         }
-        score += 10;
-        highScore = Math.max(score, highScore);
-        document.getElementById('score').innerText = score;
-        document.getElementById('highScore').innerText = highScore;
-        t.angle += Math.PI;
       }
-    }
-
-    /* =============== PAC-MAN =============== */
-    const map = [
-      "XXXXXXXXXXXXXXXXXXX", "X        X        X", "X XX XXX X XXX XX X", "X                 X",
-      "X XX X XXXXX X XX X", "X    X       X    X", "XXXX XXXX XXXX XXXX", "OOOX X       X XOOO",
-      "XXXX X XXrXX X XXXX", "O       b o       O", "XXXX X XXXXX X XXXX", "OOOX X       X XOOO",
-      "XXXX X XXXXX X XXXX", "X        X        X", "X XX XXX X XXX XX X", "X  X     P     X  X",
-      "XX X X XXXXX X X XX", "X    X   X   X    X", "X XXXXXX X XXXXXX X", "X                 X",
-      "XXXXXXXXXXXXXXXXXXX"];
-    const TILE = 25;
-    const board = document.getElementById('board');
-    const ctx = board.getContext('2d');
-    board.width = 19 * TILE;
-    board.height = 21 * TILE;
-
-    function image(name) { const i = new Image(); i.src = `../Images/${name}`; return i; }
-    const wallImg = image('wall.pac.png'), flynnImg = image('Flynn.png');
-    const guy1Img = image('Guyone.png'), guy2Img = image('Guytwo.png');
-
-    let walls, foods, guys, flynn, points, lives, over, pacTimer, touchX, touchY;
-    const MOVES = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
-
-    const box = (x, y, w, h, img) => ({ x, y, w, h, img, startX: x, startY: y, dir: 'R', vx: 0, vy: 0 });
-    const touching = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-    const hitsWall = thing => walls.some(wall => touching(thing, wall));
-
-    function setSpeed(thing, dir) {
-      thing.dir = dir;
-      thing.vx = MOVES[dir][0] * TILE / 4;
-      thing.vy = MOVES[dir][1] * TILE / 4;
-    }
-    function turn(thing, dir) {
-      const old = thing.dir;
-      setSpeed(thing, dir);
-      thing.x += thing.vx; thing.y += thing.vy;
-      if (hitsWall(thing)) { thing.x -= thing.vx; thing.y -= thing.vy; setSpeed(thing, old); }
-    }
-    const randomDir = () => 'UDLR'[Math.floor(Math.random() * 4)];
-
-    function loadMap() {
-      walls = []; foods = []; guys = [];
-      map.forEach((row, r) => [...row].forEach((ch, c) => {
-        const x = c * TILE, y = r * TILE;
-        if (ch === 'X') walls.push(box(x, y, TILE, TILE, wallImg));
-        if (ch === 'b') guys.push(box(x, y, TILE, TILE, guy1Img));
-        if (ch === 'o') guys.push(box(x, y, TILE, TILE, guy2Img));
-        if (ch === 'P') flynn = box(x, y, TILE, TILE, flynnImg);
-        if (ch === ' ') foods.push(box(x + 14, y + 14, 4, 4));
-      }));
-    }
-    function resetPositions() {
-      [flynn, ...guys].forEach(t => { t.x = t.startX; t.y = t.startY; t.vx = 0; t.vy = 0; });
-      guys.forEach(g => turn(g, randomDir()));
-    }
-    function startPacman() {
-      clearTimeout(pacTimer);
-      loadMap(); resetPositions();
-      points = 0; lives = 3; over = false;
-      pacLoop();
-    }
-    function openPacmanGame()  { document.getElementById('pacmanModal').classList.add('active'); startPacman(); }
-    function closePacmanGame() { document.getElementById('pacmanModal').classList.remove('active'); clearTimeout(pacTimer); }
-
-    function pacLoop() {
-      movePacman();
-      drawPacman();
-      if (!over) pacTimer = setTimeout(pacLoop, 50);
-    }
-    function movePacman() {
-      flynn.x += flynn.vx; flynn.y += flynn.vy;
-      if (hitsWall(flynn)) { flynn.x -= flynn.vx; flynn.y -= flynn.vy; }
-
-      for (const g of guys) {
-        if (touching(g, flynn)) {
-          lives -= 1;
-          if (lives === 0) { over = true; return; }
-          resetPositions();
-        }
-        if (g.y === TILE * 9 && g.dir !== 'U' && g.dir !== 'D') turn(g, 'U');
-        g.x += g.vx; g.y += g.vy;
-        if (hitsWall(g) || g.x <= 0 || g.x + g.w >= board.width) {
-          g.x -= g.vx; g.y -= g.vy;
-          turn(g, randomDir());
-        }
-      }
-
-      const eaten = foods.findIndex(f => touching(flynn, f));
-      if (eaten >= 0) { foods.splice(eaten, 1); points += 10; }
-      if (foods.length === 0) { loadMap(); resetPositions(); }
-    }
-    function drawPacman() {
-      ctx.clearRect(0, 0, board.width, board.height);
-      [flynn, ...guys, ...walls].forEach(t => ctx.drawImage(t.img, t.x, t.y, t.w, t.h));
-      ctx.fillStyle = 'white';
-      foods.forEach(f => ctx.fillRect(f.x, f.y, f.w, f.h));
-      ctx.font = '14px sans-serif';
-      ctx.fillText(over ? `Game Over: ${points} (press a key or swipe)` : `x${lives}  Score: ${points}`, 12, 12);
-    }
-
-    // Controls: arrow keys, WASD, or swipe
-    function steer(dir) {
-      if (!document.getElementById('pacmanModal').classList.contains('active')) return;
-      if (over) startPacman();
-      else if (dir) turn(flynn, dir);
-    }
-    const KEYS = { ArrowUp: 'U', KeyW: 'U', ArrowDown: 'D', KeyS: 'D', ArrowLeft: 'L', KeyA: 'L', ArrowRight: 'R', KeyD: 'R' };
-    document.addEventListener('keyup', e => steer(KEYS[e.code]));
-    document.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; touchY = e.changedTouches[0].clientY; });
-    document.addEventListener('touchend', e => {
-      const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return;
-      steer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U'));
+      g.fillText(line, 64, y);
+      y += lineHeight * 1.2;
     });
-  </script>
+
+    gutterShade(g, isLeftPage);
+    const t = mkTex(c);
+    if (isLeftPage) { t.repeat.set(-1, 1); t.offset.set(1, 0); }
+    return t;
+  }
+
+  const SECTIONS = 7, PER = 4;
+  const slotH = H / SECTIONS;
+  const dividerColor = n => new THREE.Color(`hsl(${345 - (n - 1) * (80 / 6)},50%,64%)`);
+  const dividerCssColor = n => `hsl(${345 - (n - 1) * (80 / 6)}, 50%, 45%)`;
+
+  const sectionTextures = {};
+  for (let s = 1; s <= SECTIONS; s++) {
+    const data = SECTION_CONTENT[s] || { leftTitle: `Section ${s}`, leftBody: '', rightTitle: '', rightBody: '' };
+    const accent = dividerCssColor(s);
+    sectionTextures[s] = {
+      left: createTextPageTexture(data.leftTitle, data.leftBody, true, accent),
+      right: createTextPageTexture(data.rightTitle, data.rightBody, false, accent)
+    };
+  }
+
+  function artFor(i) {
+    const sec = Math.floor((i - 1) / PER) + 1;
+    const posInSec = (i - 1) % PER;
+    if (sec >= 1 && sec <= SECTIONS) {
+      if (posInSec === 0) return { front: gutterTex, back: sectionTextures[sec].left, tintBackWhite: true };
+      if (posInSec === 1) return { front: sectionTextures[sec].right, back: gutterTex };
+    }
+    return null;
+  }
+
+  function makePart(cols) {
+    const geo = new THREE.BufferGeometry();
+    const nc = cols.length, n = nc * 2;
+    const uv = new Float32Array(n * 2), idx = [];
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    cols.forEach((col, k) => {
+      uv.set([col.s / PW, 1, col.s / PW, 0], k * 4);
+      if (k < nc - 1) {
+        const a = k * 2, b = a + 1, c = a + 2, d = a + 3;
+        idx.push(a, b, c, b, d, c);
+      }
+    });
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    geo.setIndex(idx);
+    return { geo, cols };
+  }
+
+  function makeLeaf(i) {
+    const isDiv = (i - 1) % PER === 0;
+    const sec = Math.floor((i - 1) / PER) + 1;
+    const col = isDiv ? dividerColor(sec) : new THREE.Color(0xffffff);
+    const art = artFor(i);
+    const po = { polygonOffset: true, polygonOffsetFactor: -2 - i, polygonOffsetUnits: -2 - i };
+    const matF = new THREE.MeshBasicMaterial(Object.assign({ color: col, map: art ? art.front : gutterTex }, po));
+    const matB = new THREE.MeshBasicMaterial(Object.assign({
+      color: (art && art.tintBackWhite) ? new THREE.Color(0xffffff) : col,
+      map: art ? art.back : gutterTex,
+      side: THREE.BackSide
+    }, po));
+    const matTab = new THREE.MeshBasicMaterial(Object.assign({ color: col, map: gutterTex }, po));
+    const matTabB = new THREE.MeshBasicMaterial(Object.assign({ color: col, map: gutterTex, side: THREE.BackSide }, po));
+
+    const g = new THREE.Group();
+    const bm = [];
+    const parts = [];
+    const addPart = (part, list, fMat = matF, bMat = matB) => {
+      const mf = new THREE.Mesh(part.geo, fMat);
+      const mb = new THREE.Mesh(part.geo, bMat);
+      mf.frustumCulled = mb.frustumCulled = false;
+      g.add(mf, mb);
+      if (list) list.push(mf, mb);
+      parts.push(part);
+    };
+
+    const body = [];
+    for (let k = 0; k <= SEG; k++) body.push({ s: PW * k / SEG, z0: -H / 2, z1: H / 2 });
+    addPart(makePart(body), bm);
+
+    let tabZ = 0;
+    if (isDiv) {
+      tabZ = -H / 2 + slotH * (sec - .5);
+      const tc = [];
+      for (let j = 0; j <= 3; j++) tc.push({ s: PW + (TW - PW) * j / 3, z0: tabZ - (slotH - .03) / 2, z1: tabZ + (slotH - .03) / 2 });
+      addPart(makePart(tc), null, matTab, matTabB);
+    }
+    book.add(g);
+    return { i, isDiv, sec, tabZ, w: PW, h: H, parts, g, bm, bend: .65, t: 0, target: 0, drag: false, _t: -1, hit: null };
+  }
+
+  const L = [{ t: 0, target: 0, drag: false }];
+  for (let i = 1; i < N; i++) L.push(makeLeaf(i));
+
+  function update(l) {
+    const th = Math.PI * l.t;
+    const B = l.bend * Math.sin(th);
+    l.parts.forEach(part => {
+      const p = part.geo.attributes.position;
+      part.cols.forEach((c, k) => {
+        const d = c.s;
+        let x, y;
+        if (B < 1e-4) {
+          x = d * Math.cos(th);
+          y = d * Math.sin(th);
+        } else {
+          const R = l.w / Math.max(1e-4, B);
+          x = R * (Math.sin(th) - Math.sin(th - B * d / l.w));
+          y = R * (Math.cos(th - B * d / l.w) - Math.cos(th));
+        }
+        p.setXYZ(k * 2, x, y, c.z0);
+        p.setXYZ(k * 2 + 1, x, y, c.z1);
+      });
+      p.needsUpdate = true;
+    });
+  }
+
+  const sc = document.createElement('canvas');
+  sc.width = sc.height = 128;
+  const sg = sc.getContext('2d');
+  const sr = sg.createRadialGradient(64, 64, 10, 64, 64, 64);
+  sr.addColorStop(0, 'rgba(20, 8, 36, .68)');
+  sr.addColorStop(1, 'rgba(20, 8, 36, 0)');
+  sg.fillStyle = sr;
+  sg.fillRect(0, 0, 128, 128);
+  const blob = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false })
+  );
+  blob.rotation.x = -Math.PI / 2;
+  blob.position.y = -T - .01;
+  scene.add(blob);
+
+  const ray = new THREE.Raycaster();
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -TOP);
+  const pt = new THREE.Vector3();
+  const v2 = new THREE.Vector2();
+
+  function lx(e) {
+    v2.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    ray.setFromCamera(v2, camera);
+    ray.ray.intersectPlane(plane, pt);
+    return pt.x;
+  }
+
+  const hits = [];
+  L.forEach(l => {
+    if (!l.isDiv) return;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(.22, .08, slotH), new THREE.MeshBasicMaterial({ visible: false }));
+    m.userData.leaf = l;
+    m.userData.on = false;
+    book.add(m);
+    l.hit = m;
+    hits.push(m);
+  });
+
+  function tabAt(e) {
+    v2.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    ray.setFromCamera(v2, camera);
+    const r = ray.intersectObjects(hits.filter(h => h.userData.on), false);
+    return r.length ? r[0].object.userData.leaf : null;
+  }
+
+  function goTo(d) {
+    const want = L.map((l, i) => (i === 0 || i <= d) ? 1 : 0);
+    const ch = [];
+    L.forEach((l, i) => { if (l.target !== want[i]) ch.push(i); });
+    if (!ch.length) return;
+    if (want[ch[0]] === 0) ch.reverse();
+    const step = Math.min(.045, 0.7 / ch.length);
+    ch.forEach((i, k) => { L[i].pend = want[i]; L[i].wait = k * step; });
+  }
+
+  let drag = null;
+  cv.addEventListener('pointermove', e => {
+    if (!drag) {
+      const tb = tabAt(e);
+      cv.style.cursor = tb ? 'pointer' : 'grab';
+      return;
+    }
+    drag.leaf.t = clamp(drag.t0 + (drag.x0 - lx(e)) / (1.7 * W));
+    drag.dx = e.clientX - drag.last;
+    drag.last = e.clientX;
+    drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.px, e.clientY - drag.py));
+  });
+
+  cv.addEventListener('pointerdown', e => {
+    if (L.some(l => l.pend !== undefined)) return;
+    const tb = tabAt(e);
+    if (tb) {
+      hint.style.opacity = 0;
+      goTo(tb.i);
+      return;
+    }
+    const x = lx(e);
+    const turned = L.filter(l => l.target === 1).length;
+    let leaf = null, dir = 0;
+    if (x > 0 && turned < N) { leaf = L[turned]; dir = 1; }
+    else if (x < 0 && turned > 0) { leaf = L[turned - 1]; dir = -1; }
+    if (!leaf) return;
+    drag = { leaf, dir, x0: x, t0: leaf.t, px: e.clientX, py: e.clientY, time: performance.now(), dx: 0, last: e.clientX, moved: 0 };
+    leaf.drag = true;
+    cv.style.cursor = 'grabbing';
+    cv.setPointerCapture(e.pointerId);
+    hint.style.opacity = 0;
+  });
+
+  function end() {
+    if (!drag) return;
+    const { leaf, dir } = drag;
+    let tg;
+    if (drag.moved < 8 && performance.now() - drag.time < 500) tg = dir > 0 ? 1 : 0;
+    else if (Math.abs(drag.dx) > 8) tg = drag.dx < 0 ? 1 : 0;
+    else tg = leaf.t > .5 ? 1 : 0;
+    leaf.target = tg;
+    leaf.drag = false;
+    cv.style.cursor = 'grab';
+    drag = null;
+  }
+  ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, end));
+
+  /* ---------- SEPARATE MOBILE VS LAPTOP CAMERA FRAMING ---------- */
+  let distClosed = 2.2, distOpen = 2.6, isMobile = false, needs = true;
+
+  function resize() {
+    const w = innerWidth, h = innerHeight;
+    isMobile = w < 768; // Detect mobile vs laptop screen width
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    needs = true;
+
+    const tan = Math.tan(THREE.MathUtils.degToRad(20));
+    const fitDist = (visW, visH) => Math.max(visW / (2 * tan * camera.aspect), visH / (2 * tan));
+
+    if (isMobile) {
+      // MOBILE: Closer zoom so text is readable on a narrow vertical phone screen
+      distClosed = fitDist(1.12, 1.35);
+      distOpen = fitDist(1.65, 1.35);
+    } else {
+      // LAPTOP / DESKTOP: Wide full-spread framing with comfortable margins
+      distClosed = fitDist(1.35, 1.55);
+      distOpen = fitDist(2.25, 1.55);
+    }
+  }
+  addEventListener('resize', resize);
+  resize();
+
+  let last = performance.now();
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(.05, (now - last) / 1000);
+    last = now;
+
+    for (const l of L) {
+      if (l.pend !== undefined) {
+        l.wait -= dt;
+        if (l.wait <= 0) { l.target = l.pend; l.pend = undefined; }
+      }
+    }
+
+    const moving = L.some(l => l.drag || l.pend !== undefined || Math.abs(l.target - l.t) > 1e-4);
+    if (!(needs || moving)) return;
+    needs = false;
+
+    for (const l of L) {
+      if (!l.drag) {
+        const d = l.target - l.t;
+        if (Math.abs(d) > 1e-4) l.t += Math.sign(d) * Math.min(Math.abs(d), Math.max(Math.abs(d) * dt * 7, dt * .5));
+        else l.t = l.target;
+      }
+    }
+
+    let topR = 0, topL = 0;
+    for (let i = 1; i < N; i++) {
+      if (L[i].t < .001 && !topR) topR = i;
+      if (L[i].t > .999) topL = i;
+    }
+
+    const c0 = L[0];
+    cp.rotation.z = Math.PI * c0.t;
+    cp.position.y = TOP;
+
+    const rCount = topR ? (N - topR) : 0;
+    const lCount = topL;
+    rBlock.visible = rCount > 0;
+    if (rBlock.visible) {
+      const rh = Math.max(.001, rCount * GAP);
+      rBlock.scale.y = rh;
+      rBlock.position.y = rh / 2;
+    }
+    lBlock.visible = lCount > 0;
+    if (lBlock.visible) {
+      const lh = Math.max(.001, lCount * GAP);
+      lBlock.scale.y = lh;
+      lBlock.position.y = lh / 2;
+    }
+
+    for (let i = 1; i < N; i++) {
+      const l = L[i];
+      const flatR = l.t <= .001;
+      const flatL = l.t >= .999;
+
+      if (flatR) l.g.position.y = BASE + (N - 1 - i) * GAP;
+      else if (flatL) l.g.position.y = BASE + (i - 1) * GAP;
+      else l.g.position.y = TOP + .002;
+
+      const showBody = !flatR && !flatL || i === topR || i === topL;
+      l.bm.forEach(m => m.visible = showBody);
+
+      if (Math.abs(l.t - l._t) > 1e-5) {
+        update(l);
+        l._t = l.t;
+      }
+
+      if (l.isDiv && l.hit) {
+        const th = Math.PI * l.t;
+        const tabDist = (PW + TW) / 2;
+        l.hit.position.set(Math.cos(th) * tabDist, l.g.position.y + Math.sin(th) * tabDist, l.tabZ);
+        l.hit.rotation.z = th;
+        l.hit.userData.on = (flatR || flatL) && c0.t > 0.2;
+      }
+    }
+
+    const openAmt = c0.t;
+    const dist = distClosed + (distOpen - distClosed) * openAmt;
+    book.position.x = -0.5 * W1 * (1 - openAmt);
+
+    if (isMobile) {
+      // MOBILE CAMERA: More top-down angle so tall portrait screens show the page text clearly
+      camera.position.set(0, dist * 0.97, dist * 0.22);
+    } else {
+      // LAPTOP CAMERA: Classic angled desk perspective
+      camera.position.set(0, dist * 0.90, dist * 0.44);
+    }
+    camera.lookAt(0, 0, 0);
+
+    blob.scale.set((1.3 + openAmt * 1.1) * W1, (1.25) * H1, 1);
+    blob.position.x = book.position.x + 0.5 * W1 * (1 - openAmt);
+
+    renderer.render(scene, camera);
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
