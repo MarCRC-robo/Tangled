@@ -69,7 +69,7 @@ book.addEventListener('pointermove', e => {
   sheet.style.transition = 'none';                           // follow the finger exactly
   sheet.style.transform = `rotateY(${-180 * t}deg)`;
   sheet.style.zIndex = 100 + (t < .5 ? rightZ(drag.i) : leftZ(drag.i));
-  if (drag.i === 0) {                                        // the cover also slides the book
+  if (drag.i === 0 && window.innerWidth > 768) {             // the cover only slides on laptop
     book.style.transition = 'none';
     book.style.transform = `translateX(${-50 * (1 - t)}%)`;
   }
