@@ -1,61 +1,180 @@
-<!-- ================= TAB 3: Timeline ================= -->
-<link href="https://fonts.googleapis.com/css2?family=Indie+Flower&display=swap" rel="stylesheet">
-<div class="sheet divider tab3-divider" style="--color: hsl(318, 50%, 64%)">  
+<!-- =====================================
+     TAB 3: TIMELINE
+===================================== -->
+
+<!-- SHEET 1: TIMELINE DIVIDER + LEFT PAGE -->
+<div class="sheet divider tab3-divider" style="--color: #9d7bae">
+
+  <!-- FRONT: VISIBLE TAB -->
   <div class="page front">
-    <button class="tab" style="top:28.57%" data-tab="3" aria-label="Tab 3">Timeline</button>
+    <button class="tab" data-tab="3" aria-label="Timeline" data-en="Timeline" data-fr="Chronologie">Timeline</button>
   </div>
+
+  <!-- BACK: LEFT PAGE OF TIMELINE -->
   <div class="page back">
-    <button class="tab" style="top:28.57%" data-tab="3" aria-label="Tab 3">Timeline</button>
+    <button class="tab" data-tab="3" aria-label="Timeline" data-en="Timeline" data-fr="Chronologie">Timeline</button>
+
+    <div class="tab3-page-content tab3-left">
+      <img
+        class="tab3-title"
+        id="tab3TitleImage"
+        src="../Images/hobbies.png"
+        data-en="../Images/hobbies.png"
+        data-fr="../Images/titre.png"
+        alt="Website Timeline"
+      >
+
+      <div class="tab3-polaroids">
+        <button class="tab3-polaroid kiosk" data-popup="kioskModal">
+          <img src="../Images/kiosk.T.png" alt="Kiosk project">
+          <span>Kiosk</span>
+        </button>
+
+        <button class="tab3-polaroid website" data-popup="websiteModal">
+          <img src="../Images/siteweb.T.png" alt="Website project">
+          <span>Website</span>
+        </button>
+
+        <button class="tab3-polaroid video" data-popup="videoModal">
+          <img src="../Images/video.T.png" alt="Video project">
+          <span>Video</span>
+        </button>
+      </div>
+    </div>
   </div>
 </div>
 
-<div class="sheet">
-  <div class="page front paper" style="padding:0; overflow:hidden; position:relative;">
-<canvas id="tab3Canvas" width="800" height="1184" style="width:100%; height:100%; display:block; cursor:pointer;"></canvas>  </div>
-  <div class="page back paper">
-    <!-- TAB 3, page 2: type your things here -->
+<!-- SHEET 2: RIGHT PAGE OF TIMELINE -->
+<div class="sheet tab3-right-sheet">
+  <!-- FRONT: RIGHT PAGE -->
+  <div class="page front">
+    <div class="tab3-page-content tab3-right">
+      <div class="tab3-polaroids">
+        <button class="tab3-polaroid tutorial" data-popup="tutorialModal">
+          <img src="../Images/tutoriel.T.png" alt="Tutorial project">
+          <span>Tutorial</span>
+        </button>
+
+        <button class="tab3-polaroid robot" data-popup="robotModal">
+          <img src="../Images/robot.T.png" alt="Robot project">
+          <span>Robot</span>
+        </button>
+
+        <button class="tab3-polaroid threeD" data-popup="threeDModal">
+          <img src="../Images/3D.T.png" alt="3D design project">
+          <span>3D Design</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BACK: EMPTY -->
+  <div class="page back"></div>
+</div>
+
+<!-- ================= POPUPS ================= -->
+
+<!-- KIOSK -->
+<div class="tab3-modal" id="kioskModal">
+  <div class="tab3-modal-window">
+    <button class="tab3-close" aria-label="Close">×</button>
+    <div class="tab3-popup-content">
+      <h2>Kiosk Timeline</h2>
+      <p class="tab3-date">June 2026</p>
+      <p>commentaires sur kiosk</p>
+      <div class="tab3-media">
+        <img src="../Images/kiosk.T.png" alt="Kiosk project">
+        <img src="../Images/kiosk-plan.png" alt="Kiosk planning">
+      </div>
+      <h3>titre</h3>
+      <p>commentaires sur kiosk</p>
+    </div>
   </div>
 </div>
 
-<div class="sheet">
-  <div class="page front paper">
-    <!-- TAB 3, page 3: type your things here -->
-  </div>
-  <div class="page back paper">
-    <!-- TAB 3, page 4: type your things here -->
-  </div>
-</div>
-
-<div class="sheet">
-  <div class="page front paper">
-    <!-- TAB 3, page 5: type your things here -->
-  </div>
-  <div class="page back paper">
-    <!-- TAB 3, page 6: type your things here -->
-  </div>
-</div>
-
-<!-- ================= TAB 3 POP UP ================= -->
-<div class="project-modal" id="kioskModal">
-  <div class="project-window">
-    <button class="project-close" onclick="closeProject('kioskModal')">×</button>
-    <h2>Kiosk Timeline</h2>
-    <p>date</p>
+<!-- WEBSITE -->
+<div class="tab3-modal" id="websiteModal">
+  <div class="tab3-modal-window">
+    <button class="tab3-close" aria-label="Close">×</button>
+    <div class="tab3-popup-content">
+      <h2>Website timeline</h2>
+      <p class="tab3-date">June 2026</p>
+      <p>comments</p>
+      <div class="tab3-media">
+        <img src="../Images/siteweb.T.png" alt="Website screenshot">
+      </div>
+      <h3>titre</h3>
+      <p>comments</p>
+    </div>
   </div>
 </div>
 
-<div class="project-modal" id="websiteModal">
-  <div class="project-window">
-    <button class="project-close" onclick="closeProject('websiteModal')">×</button>
-    <h2>Website Timeline</h2>
-    <p>date</p>
+<!-- VIDEO -->
+<div class="tab3-modal" id="videoModal">
+  <div class="tab3-modal-window">
+    <button class="tab3-close" aria-label="Close">×</button>
+    <div class="tab3-popup-content">
+      <h2>Video Timeline</h2>
+      <p class="tab3-date">June 2026</p>
+      <p>commentaires</p>
+      <div class="tab3-media">
+        <video controls>
+          <source src="../Images/video.mp4" type="video/mp4">
+        </video>
+      </div>
+      <h3>titre</h3>
+      <p>commentaires</p>
+    </div>
   </div>
 </div>
 
-<div class="project-modal" id="videoModal">
-  <div class="project-window">
-    <button class="project-close" onclick="closeProject('videoModal')">×</button>
-    <h2>Video Timeline</h2>
-    <p>date</p>
+<!-- TUTORIAL -->
+<div class="tab3-modal" id="tutorialModal">
+  <div class="tab3-modal-window">
+    <button class="tab3-close" aria-label="Close">×</button>
+    <div class="tab3-popup-content">
+      <h2>Tutorial timeline</h2>
+      <p class="tab3-date">2026</p>
+      <p>commentaires</p>
+      <div class="tab3-media">
+        <img src="../Images/tutoriel.T.png" alt="Tutorial">
+      </div>
+      <h3>titre</h3>
+      <p>commentaires</p>
+    </div>
+  </div>
+</div>
+
+<!-- ROBOT -->
+<div class="tab3-modal" id="robotModal">
+  <div class="tab3-modal-window">
+    <button class="tab3-close" aria-label="Close">×</button>
+    <div class="tab3-popup-content">
+      <h2>Robot timeline</h2>
+      <p class="tab3-date">June 2026</p>
+      <p>commentaire</p>
+      <div class="tab3-media">
+        <img src="../Images/robot.T.png" alt="Robot project">
+      </div>
+      <h3>titre</h3>
+      <p>commentaires</p>
+    </div>
+  </div>
+</div>
+
+<!-- 3D DESIGN -->
+<div class="tab3-modal" id="threeDModal">
+  <div class="tab3-modal-window">
+    <button class="tab3-close" aria-label="Close">×</button>
+    <div class="tab3-popup-content">
+      <h2>3D Design timeline</h2>
+      <p class="tab3-date">june 2026</p>
+      <p>commentaires</p>
+      <div class="tab3-media">
+        <img src="../Images/3D.T.png" alt="3D design">
+      </div>
+      <h3>titre</h3>
+      <p>commentaires</p>
+    </div>
   </div>
 </div>

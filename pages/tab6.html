@@ -1,33 +1,27 @@
-<!-- ================= TAB 6: Aqua ================= -->
-<div class="sheet divider" style="--color: hsl(278, 50%, 64%)">
+<!-- ================= TAB 6: Robot divider ================= -->
+<div class="sheet divider" style="--color: #7b5b8b">
   <div class="page front">
-    <button class="tab" style="top:71.43%" data-tab="6" aria-label="Tab 6">Aqua</button>
+    <button class="tab" data-tab="6" aria-label="Robot" data-en="Robot" data-fr="Robot">Robot</button>
   </div>
   <div class="page back">
-    <button class="tab" style="top:71.43%" data-tab="6" aria-label="Tab 6">Aqua</button>
+    <button class="tab" data-tab="6" aria-label="Robot" data-en="Robot" data-fr="Robot">Robot</button>
   </div>
 </div>
 
+<!-- Sheet 2: Page 1 of Tab 6 (Robot blueprint + 3D viewer) -->
 <div class="sheet">
-  <div class="page front paper" style="position:relative; overflow:hidden; background:#1c2d4a;">
+  <div class="page front paper" style="background:#1c2d4a;">
     <img src="../Images/blueprint2.png" alt="Robot blueprint background"
          style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; pointer-events:none;">
-    <h2 style="position:absolute; top:7.2%; left:50%; transform:translateX(-50%); width:72%; text-align:center; color:#ffffff; font-family:'Times New Roman', serif; font-weight:bold; font-size:clamp(22px, 3.1vw, 42px); margin:0; line-height:1.1; z-index:2; pointer-events:none;">
+    <h2
+      data-en="Robot blueprint"
+      data-fr="Plan du robot"
+      style="position:absolute; top:7.2%; left:50%; transform:translateX(-50%); width:72%; text-align:center; color:#ffffff; font-family:'Times New Roman', serif; font-weight:bold; font-size:clamp(22px, 3.1vw, 42px); margin:0; line-height:1.1; z-index:2; pointer-events:none;">
       Robot blueprint
     </h2>
-    <div id="robot-viewer-box"
-         style="position:absolute; left:50%; top:56%; width:72%; height:62%; transform:translate(-50%, -50%); z-index:3; cursor:grab; background:transparent;"></div>
+    <div id="robot-viewer-box"></div>
   </div>
   <div class="page back paper">
     <!-- TAB 6, page 2: type your things here -->
-  </div>
-</div>
-
-<div class="sheet">
-  <div class="page front paper">
-    <!-- TAB 6, page 3: type your things here -->
-  </div>
-  <div class="page back paper">
-    <!-- TAB 6, page 4: type your things here -->
   </div>
 </div>

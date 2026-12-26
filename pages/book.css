@@ -1,3 +1,27 @@
+/* ===== Language toggle button ===== */
+#langBtn {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 4000;
+  padding: 8px 16px;
+  border: 2px solid rgba(216, 194, 138, 0.7);
+  border-radius: 20px;
+  background: #3a1d47;
+  color: #ebd9a7;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(18, 6, 24, 0.5);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+#langBtn:hover {
+  background: #4e2a5c;
+  transform: scale(1.05);
+}
+
+
 /* Tab 2, 3, and 4 backs become part of the open book */
 .tab2-divider .page.back,
 .tab3-divider .page.back,
@@ -14,7 +38,7 @@ body {
   overflow: hidden;
   display: flex;
   align-items: center;
-  background: url(../Images/wood\ desk.png);
+  background: url(../Images/desk.jpeg);
   font-family: Georgia, serif;
 }
 
@@ -237,47 +261,382 @@ model-viewer {
 #game-restart-button { height: 50px; width: 150px; margin-top: 20px; border: 3px solid #d0ade6; border-radius: 8px; background: #9b5ab9; color: white; font-size: 20px; cursor: pointer; }
 #board { background: #001c0b; max-width: 100vw; max-height: 100vh; object-fit: contain; }
 
-/* ===== TAB 3: Timeline ===== */
-.project-modal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(30, 20, 15, 0.75);
-  z-index: 3000;
-  justify-content: center;
-  align-items: center;
-}
-.project-modal.active { display: flex; }
+/* =====================================
+   TAB 3
+===================================== */
 
-.project-window {
-  position: relative;
-  width: 75%;
-  height: 96%;
-  max-width: 900px;
-  overflow-y: auto;
-  background: #f8dce5;
-  padding: 40px;
+
+.tab3-page-content {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 22px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  background: #fffaf0;
+  color: #935100;
+  font-family: "Times New Roman", serif;
+}
+
+
+/* LEFT PAGE TITLE */
+
+
+.tab3-title {
+  display: block;
+  width: 85%;
+  height: 100px;
+  object-fit: contain;
+  flex-shrink: 0;
+  margin: 0 auto 8px;
+}
+
+
+/* POLAROID LAYOUT */
+
+
+.tab3-polaroids {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  align-items: center;
+  padding: 5px 8px;
   box-sizing: border-box;
 }
 
-.project-window h2 {
-  font-family: Georgia, serif;
+
+/* POLAROIDS */
+
+
+.tab3-polaroid {
+  width: 125px;
+  height: 115px;
+  padding: 7px 7px 5px;
+  box-sizing: border-box;
+  border: none;
+  background: rgb(255, 212, 244);
+  box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
   color: #935100;
+  font-family: "Times New Roman", serif;
+  font-size: 14px;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+}
+
+
+.tab3-polaroid img {
+  display: block;
+  width: 100%;
+  height: 84px;
+  object-fit: cover;
+}
+
+
+.tab3-polaroid span {
   text-align: center;
 }
 
-.project-close {
+
+/* ZIGZAG POSITIONING */
+
+
+.tab3-polaroid:nth-child(1) {
+  justify-self: start;
+  margin-left: 18%;
+}
+
+
+.tab3-polaroid:nth-child(2) {
+  justify-self: end;
+  margin-right: 18%;
+}
+
+
+.tab3-polaroid:nth-child(3) {
+  justify-self: start;
+  margin-left: 18%;
+}
+
+
+/* ORIGINAL ROTATIONS */
+
+
+.tab3-polaroid.kiosk,
+.tab3-polaroid.tutorial {
+  transform: rotate(-5deg);
+}
+
+
+.tab3-polaroid.website,
+.tab3-polaroid.robot {
+  transform: rotate(5deg);
+}
+
+
+.tab3-polaroid.video,
+.tab3-polaroid.threeD {
+  transform: rotate(-6deg);
+}
+
+
+/* HOVER */
+
+
+.tab3-polaroid.kiosk:hover,
+.tab3-polaroid.tutorial:hover {
+  transform: rotate(-5deg) scale(1.06);
+}
+
+
+.tab3-polaroid.website:hover,
+.tab3-polaroid.robot:hover {
+  transform: rotate(5deg) scale(1.06);
+}
+
+
+.tab3-polaroid.video:hover,
+.tab3-polaroid.threeD:hover {
+  transform: rotate(-6deg) scale(1.06);
+}
+
+
+
+
+/* =====================================
+   POPUPS — SAME SIZE
+===================================== */
+
+
+.tab3-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  background: rgba(30, 20, 15, 0.72);
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  box-sizing: border-box;
+}
+
+
+.tab3-modal.is-open {
+  display: flex;
+}
+
+
+.tab3-modal-window {
+  position: relative;
+  width: 960px;
+  height: 110vh;
+  max-width: 90vw;
+  max-height: 800px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 32px;
+  border-radius: 12px;
+  background: #f8dce5;
+  color: #935100;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+  isolation: isolate;
+}
+
+
+/* RAPUNZEL */
+
+
+.tab3-modal-window::before {
+  content: "";
   position: absolute;
-  top: 10px;
-  right: 20px;
-  font-size: 32px;
-  color: #d58523;
-  background: none;
+  z-index: -1;
+  top: 12px;
+  right: 0;
+  width: 31%;
+  height: 220px;
+  background-image: url("../Images/raiponce.png");
+  background-repeat: no-repeat;
+  background-position: top right;
+  background-size: contain;
+  pointer-events: none;
+}
+
+
+/* REPEATING HAIR */
+
+
+.tab3-modal-window::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 230px;
+  right: 0.5%;
+  width: 14.2%;
+  height: 1200px;
+  background-image: url("../Images/hair (1).png");
+  background-repeat: repeat-y;
+  background-size: 100% auto;
+  background-position: top center;
+}
+
+
+/* POPUP TEXT */
+
+
+.tab3-popup-content {
+  position: relative;
+  z-index: 1;
+  width: 68%;
+}
+
+
+.tab3-popup-content h2 {
+  font-family: Georgia, serif;
+  font-size: 27px;
+  margin: 0 0 10px;
+}
+
+
+.tab3-popup-content h3 {
+  font-family: Georgia, serif;
+  font-size: 20px;
+  margin: 24px 0 10px;
+}
+
+
+.tab3-popup-content p {
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+
+
+.tab3-date {
+  font-size: 13px !important;
+  color: #b58b75;
+  margin-bottom: 20px !important;
+}
+
+
+/* POPUP IMAGES AND VIDEOS */
+
+
+.tab3-media {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+
+.tab3-media img,
+.tab3-media video {
+  width: calc(50% - 6px);
+  max-height: 260px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+
+.tab3-media img:only-child,
+.tab3-media video:only-child {
+  width: 100%;
+}
+
+
+/* CLOSE BUTTON */
+
+
+.tab3-close {
+  position: sticky;
+  top: 0;
+  float: left;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
   border: none;
+  border-radius: 50%;
+  background: white;
+  color: #935100;
+  font-size: 25px;
   cursor: pointer;
 }
+
+
+.tab3-close:hover {
+  background: #f1c5d4;
+}
+
+
+
+
+/* =====================================
+   SMALL SCREENS
+===================================== */
+
+
+@media (max-width: 700px) {
+
+
+  .tab3-page-content {
+    padding: 14px 10px;
+  }
+
+
+  .tab3-title {
+    height: 70px;
+  }
+
+
+  .tab3-polaroid {
+    width: 100px;
+    height: 95px;
+  }
+
+
+  .tab3-polaroid img {
+    height: 68px;
+  }
+
+
+  .tab3-modal-window {
+    width: 90vw;
+    height: 85vh;
+    max-width: none;
+    max-height: none;
+    padding: 24px;
+  }
+
+
+  .tab3-popup-content {
+    width: 100%;
+  }
+
+
+  .tab3-modal-window::before,
+  .tab3-modal-window::after {
+    opacity: 0.15;
+  }
+
+
+  .tab3-media img,
+  .tab3-media video {
+    width: 100%;
+  }
+}
+
 
 /* ===== TAB 6: Robot 3D Viewer ===== */
 #robot-viewer-box {
@@ -313,4 +672,118 @@ model-viewer {
   height: 100% !important;
   display: block;
   filter: contrast(1.03) saturate(0.96);
+}
+
+/* ===== TAB 4: BFF cards & popup ===== */
+.tab4-card {
+  position: absolute;
+  width: 68%;
+  height: auto;
+  display: block;
+  pointer-events: auto;
+}
+
+.tab4-monica {
+  top: 5.5%;
+  left: 9.7%;
+  transform: rotate(-10deg);
+}
+.tab4-monica:hover {
+  transform: rotate(-10deg) scale(1.10);
+}
+
+.tab4-jeslyn {
+  top: 42.8%;
+  left: 27.3%;
+  transform: rotate(13deg);
+}
+.tab4-jeslyn:hover {
+  transform: rotate(13deg) scale(1.10);
+}
+
+.hover-image {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+}
+.hover-image:hover {
+  box-shadow: 10px 10px 200px rgb(163, 164, 164);
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 4000;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  justify-content: center;
+  align-items: center;
+}
+.modal.is-open {
+  display: flex;
+}
+
+.modal-content {
+  background-color: white;
+  width: 60%;
+  height: 70%;
+  position: relative;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 0 30px black;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 40px;
+}
+
+.close {
+  position: absolute;
+  top: 10px;
+  right: 18px;
+  font-size: 25px;
+  font-weight: bold;
+  cursor: pointer;
+  color: black;
+}
+.close:hover {
+  color: red;
+}
+
+.popup-image {
+  width: 45%;
+  height: 90%;
+  object-fit: contain;
+  margin-top: 15px;
+  display: block;
+}
+
+.modal-content h1 {
+  position: absolute;
+  top: 35px;
+  right: 30px;
+  width: 45%;
+  text-align: center;
+  margin: 0;
+}
+
+.modal-content p {
+  width: 45%;
+  margin-left: auto;
+  text-align: left;
+  font-size: 18px;
+}
+
+/* Keep all divider tabs above turned paper pages */
+.sheet.divider {
+  z-index: 200;
+}
+
+.tab {
+  z-index: 250;
+  pointer-events: auto;
 }
