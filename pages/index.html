@@ -9,13 +9,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="book.css">
 </head>
-<<<<<<< HEAD
 <body>
 <p id="hint" data-en="Drag the cover to open the book" data-fr="Faites glisser la couverture pour ouvrir le livre">
   Drag the cover to open the book
 </p>
-=======
->>>>>>> ffe2a148e8976937fe1d67b114c65a841d27dca3
 
   <div id="book" class="closed">
     <div class="back-cover"></div>
@@ -33,8 +30,6 @@
 
     <!-- tab1.html through tab7.html will be inserted right here -->
   </div>
-
-  <p id="hint">Drag the cover to open the book</p>
 
   <!-- ================= GAME WINDOWS ================= -->
   <div class="game-modal" id="pacmanModal">
@@ -79,6 +74,16 @@
     </div>
   </div>
 
+  <!-- ================= TAB 4 POPUP ================= -->
+  <div class="modal" id="tab4Modal" onclick="if (event.target === this) closeTab4Modal()">
+    <div class="modal-content">
+      <span class="close" onclick="closeTab4Modal()">×</span>
+      <img id="tab4PopupImg" class="popup-image" src="" alt="">
+      <h1 id="tab4PopupTitle"></h1>
+      <p id="tab4PopupText"></p>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/MTLLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
@@ -92,7 +97,6 @@ Promise.all(tabFiles.map(file => fetch(file, { cache: 'no-store' }).then(res => 
   book.insertAdjacentHTML('beforeend', pages.join(''));
   initBook();
   initTab1(); 
-  initTab3();
   initTab4();
   initTab6();
 });
