@@ -787,3 +787,50 @@ model-viewer {
   z-index: 250;
   pointer-events: auto;
 }
+/*Shrink book width slightly on phones so side tabs stay visible*/
+@media (max-width: 768px) {
+  /* 1. Replace .book-container with your actual book wrapper class from book.css */
+  .book-container {
+    width: calc(100vw - 64px) !important; /* Leaves 32px on each side for the tabs */
+    max-width: 450px;
+    margin: 0 auto;
+  }
+
+  /* 2. Replace .tab with your actual tab class from book.css */
+  .tab {
+    width: 28px !important;
+    font-size: 11px !important;
+    padding: 5px 2px !important;
+  }
+
+  .tab.left {
+    left: -28px !important;
+  }
+
+  .tab.right {
+    right: -28px !important;
+  }
+}
+
+/* ===== Language toggle button ===== */
+#langBtn {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 4000;
+  padding: 8px 16px;
+  border: 2px solid rgba(216, 194, 138, 0.7);
+  border-radius: 20px;
+  background: #3a1d47;
+  color: #ebd9a7;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(18, 6, 24, 0.5);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+#langBtn:hover {
+  background: #4e2a5c;
+  transform: scale(1.05);
+}
