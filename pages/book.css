@@ -192,7 +192,7 @@ model-viewer {
   top: 0;
   width: 200%;
   height: 100%;
-  object-fit: cover;
+  object-fit: fill;   /* whole picture, stretched to the two pages */
   pointer-events: none;
 }
 
@@ -211,8 +211,7 @@ model-viewer {
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border: 0;
-  background: url('../Images/pin map.png') center / contain no-repeat;
-  cursor: pointer;
+background: url('../Images/pin\ map\ \(2\).png') center / contain no-repeat;  cursor: pointer;
 }
 .pin:hover { transform: translate(-50%, -50%) scale(1.15); }
 
@@ -239,7 +238,8 @@ model-viewer {
   color: white;
 }
 .game-modal.active { display: flex; }
-.close-btn { position: absolute; top: 20px; right: 30px; color: #eae85d; font-size: 36px; cursor: pointer; z-index: 200; }
+.close-btn { position: absolute; top: 20px; right: 30px; width: 52px; height: 52px; border: 3px solid #eae85d; border-radius: 50%; background: #3a1d47; color: #eae85d; font-size: 36px; line-height: 44px; text-align: center; cursor: pointer; z-index: 200; }
+.close-btn:hover { background: #eae85d; color: #3a1d47; }
 .game-container { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
 .score-board { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); color: #eae85d; font-size: 24px; font-weight: bold; white-space: nowrap; }
 .pascal-wrapper { position: absolute; top: 50%; left: 50%; width: 160px; height: 100px; margin: -50px 0 0 -80px; z-index: 5; cursor: pointer; }

@@ -14,8 +14,6 @@
   Drag the cover to open the book
 </p>
 
-<button id="langBtn" onclick="toggleLanguage()" aria-label="Switch language">FR</button>
-
   <div id="book" class="closed">
     <div class="back-cover"></div>
 
@@ -180,6 +178,12 @@
         tttStatus.innerText = `Player ${player}'s turn`;
       }
     }));
+
+    // Esc closes whichever game is open
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      closeTTT(); closePascalGame(); closePacmanGame();
+    });
 
     /* =============== PASCAL =============== */
     const pascal = document.getElementById('pascal');
