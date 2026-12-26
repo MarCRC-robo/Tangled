@@ -314,3 +314,29 @@ model-viewer {
   display: block;
   filter: contrast(1.03) saturate(0.96);
 }
+
+/*Shrink book width slightly on phones so side tabs stay visible*/
+@media (max-width: 768px) {
+  /* 1. Replace .book-container with your actual book wrapper class from book.css */
+  .book-container {
+    width: calc(100vw - 64px) !important; /* Leaves 32px on each side for the tabs */
+    max-width: 450px;
+    margin: 0 auto;
+  }
+
+  /* 2. Replace .tab with your actual tab class from book.css */
+  .tab {
+    width: 28px !important;
+    font-size: 11px !important;
+    padding: 5px 2px !important;
+  }
+
+  .tab.left {
+    left: -28px !important;
+  }
+
+  .tab.right {
+    right: -28px !important;
+  }
+}
+
