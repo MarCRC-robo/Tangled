@@ -62,7 +62,7 @@ function show(count) {
 
 /* ---------- Drag a page ---------- */
 book.addEventListener('pointerdown', e => {
-  if (busy || e.target.closest('button, a, input, .tab4-card, .tab3-polaroid')) return;   // tabs, pins, and cards are not for dragging
+  if (busy || e.target.closest('button, a, input, iframe, .tab4-card, .tab3-polaroid')) return;   // tabs, pins, and cards are not for dragging
   let forward = e.clientX > innerWidth / 2;                  // right half or left half?
   if (current === 0) forward = true;
   if (current === sheets.length) forward = false;
