@@ -38,7 +38,7 @@ body {
   overflow: hidden;
   display: flex;
   align-items: center;
-  background: url(../Images/desk.jpeg) center / cover no-repeat;
+  background: url('../Images/desk.jpeg') center / cover no-repeat;  
   font-family: Georgia, serif;
 }
 
