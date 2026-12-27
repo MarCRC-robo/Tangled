@@ -21,7 +21,6 @@
   transform: scale(1.05);
 }
 
-
 /* Tab 2, 3, and 4 backs become part of the open book */
 .tab2-divider .page.back,
 .tab3-divider .page.back,
@@ -38,7 +37,7 @@ body {
   overflow: hidden;
   display: flex;
   align-items: center;
-  background: url('../Images/desk.jpeg') center / cover no-repeat;  
+  background: url('../Images/desk.jpeg') center / cover no-repeat;
   font-family: Georgia, serif;
 }
 
@@ -102,8 +101,6 @@ body {
 .page.back::after { transform: scaleX(-1); }
 
 /* ===== 4. Cover ===== */
-/* A THICK hardcover: the front face is pushed toward you, the back face away,
-   and four edge strips close the gap between them. --t is the thickness. */
 .cover { --t: calc(var(--w) * .045); }
 .cover .page { inset: -1.5% -4% -1.5% 0; border-radius: 0 6px 6px 0; }
 .cover .front {
@@ -137,7 +134,7 @@ body {
     -9px 9px 0 #230f2b;
   border-radius: 6px 0 0 6px;
 }
-.cover .page::after { display: none; }   /* no spine shadow on the cover itself */
+.cover .page::after { display: none; }
 
 .edge {
   position: absolute;
@@ -154,11 +151,11 @@ body {
 .tab {
   position: absolute;
   width: 8%;
-  height: calc(100% / 6);   /* evenly sized for 6 tabs */
+  height: calc(100% / 6);
   border: 0;
   border-left: 1px solid rgba(216, 194, 138, 0.35);
   background: var(--color);
-  color: #ffffff;           /* warm antique gold matching the Tangled title */
+  color: #ffffff;
   font-size: 13px;
   cursor: pointer;
   writing-mode: vertical-rl;
@@ -184,15 +181,13 @@ model-viewer {
   pointer-events: none;
 }
 
-/* ===== 6. Tab 1: credits ===== */
-
 /* ===== 7. Tab 2: the map across two pages ===== */
 .map {
   position: absolute;
   top: 0;
   width: 200%;
   height: 100%;
-  object-fit: fill;   /* whole picture, stretched to the two pages */
+  object-fit: fill;
   pointer-events: none;
 }
 
@@ -211,7 +206,8 @@ model-viewer {
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border: 0;
-background: url('../Images/pin\ map\ \(2\).png') center / contain no-repeat;  cursor: pointer;
+  background: url('../Images/pin\ map\ \(2\).png') center / contain no-repeat;
+  cursor: pointer;
 }
 .pin:hover { transform: translate(-50%, -50%) scale(1.15); }
 
@@ -264,8 +260,6 @@ background: url('../Images/pin\ map\ \(2\).png') center / contain no-repeat;  cu
 /* =====================================
    TAB 3
 ===================================== */
-
-
 .tab3-page-content {
   position: absolute;
   inset: 0;
@@ -282,10 +276,6 @@ background: url('../Images/pin\ map\ \(2\).png') center / contain no-repeat;  cu
   font-family: "Times New Roman", serif;
 }
 
-
-/* LEFT PAGE TITLE */
-
-
 .tab3-title {
   display: block;
   width: 85%;
@@ -294,10 +284,6 @@ background: url('../Images/pin\ map\ \(2\).png') center / contain no-repeat;  cu
   flex-shrink: 0;
   margin: 0 auto 8px;
 }
-
-
-/* POLAROID LAYOUT */
-
 
 .tab3-polaroids {
   width: 100%;
@@ -309,10 +295,6 @@ background: url('../Images/pin\ map\ \(2\).png') center / contain no-repeat;  cu
   padding: 5px 8px;
   box-sizing: border-box;
 }
-
-
-/* POLAROIDS */
-
 
 .tab3-polaroid {
   width: 125px;
@@ -334,7 +316,6 @@ background: url('../Images/pin\ map\ \(2\).png') center / contain no-repeat;  cu
   transition: box-shadow 0.2s ease;
 }
 
-
 .tab3-polaroid img {
   display: block;
   width: 100%;
@@ -342,81 +323,21 @@ background: url('../Images/pin\ map\ \(2\).png') center / contain no-repeat;  cu
   object-fit: cover;
 }
 
-
 .tab3-polaroid span {
   text-align: center;
 }
 
+.tab3-polaroid:nth-child(1) { justify-self: start; margin-left: 18%; }
+.tab3-polaroid:nth-child(2) { justify-self: end; margin-right: 18%; }
+.tab3-polaroid:nth-child(3) { justify-self: start; margin-left: 18%; }
 
-/* ZIGZAG POSITIONING */
+.tab3-polaroid.kiosk, .tab3-polaroid.tutorial { transform: rotate(-5deg); }
+.tab3-polaroid.website, .tab3-polaroid.robot { transform: rotate(5deg); }
+.tab3-polaroid.video, .tab3-polaroid.threeD { transform: rotate(-6deg); }
 
-
-.tab3-polaroid:nth-child(1) {
-  justify-self: start;
-  margin-left: 18%;
-}
-
-
-.tab3-polaroid:nth-child(2) {
-  justify-self: end;
-  margin-right: 18%;
-}
-
-
-.tab3-polaroid:nth-child(3) {
-  justify-self: start;
-  margin-left: 18%;
-}
-
-
-/* ORIGINAL ROTATIONS */
-
-
-.tab3-polaroid.kiosk,
-.tab3-polaroid.tutorial {
-  transform: rotate(-5deg);
-}
-
-
-.tab3-polaroid.website,
-.tab3-polaroid.robot {
-  transform: rotate(5deg);
-}
-
-
-.tab3-polaroid.video,
-.tab3-polaroid.threeD {
-  transform: rotate(-6deg);
-}
-
-
-/* HOVER */
-
-
-.tab3-polaroid.kiosk:hover,
-.tab3-polaroid.tutorial:hover {
-  transform: rotate(-5deg) scale(1.06);
-}
-
-
-.tab3-polaroid.website:hover,
-.tab3-polaroid.robot:hover {
-  transform: rotate(5deg) scale(1.06);
-}
-
-
-.tab3-polaroid.video:hover,
-.tab3-polaroid.threeD:hover {
-  transform: rotate(-6deg) scale(1.06);
-}
-
-
-
-
-/* =====================================
-   POPUPS — SAME SIZE
-===================================== */
-
+.tab3-polaroid.kiosk:hover, .tab3-polaroid.tutorial:hover { transform: rotate(-5deg) scale(1.06); }
+.tab3-polaroid.website:hover, .tab3-polaroid.robot:hover { transform: rotate(5deg) scale(1.06); }
+.tab3-polaroid.video:hover, .tab3-polaroid.threeD:hover { transform: rotate(-6deg) scale(1.06); }
 
 .tab3-modal {
   display: none;
@@ -429,12 +350,7 @@ background: url('../Images/pin\ map\ \(2\).png') center / contain no-repeat;  cu
   padding: 15px;
   box-sizing: border-box;
 }
-
-
-.tab3-modal.is-open {
-  display: flex;
-}
-
+.tab3-modal.is-open { display: flex; }
 
 .tab3-modal-window {
   position: relative;
@@ -453,10 +369,6 @@ background: url('../Images/pin\ map\ \(2\).png') center / contain no-repeat;  cu
   isolation: isolate;
 }
 
-
-/* RAPUNZEL */
-
-
 .tab3-modal-window::before {
   content: "";
   position: absolute;
@@ -472,10 +384,6 @@ background: url('../Images/pin\ map\ \(2\).png') center / contain no-repeat;  cu
   pointer-events: none;
 }
 
-
-/* REPEATING HAIR */
-
-
 .tab3-modal-window::after {
   content: "";
   position: absolute;
@@ -490,74 +398,15 @@ background: url('../Images/pin\ map\ \(2\).png') center / contain no-repeat;  cu
   background-position: top center;
 }
 
+.tab3-popup-content { position: relative; z-index: 1; width: 68%; }
+.tab3-popup-content h2 { font-family: Georgia, serif; font-size: 27px; margin: 0 0 10px; }
+.tab3-popup-content h3 { font-family: Georgia, serif; font-size: 20px; margin: 24px 0 10px; }
+.tab3-popup-content p { font-size: 16px; line-height: 1.6; margin: 12px 0; }
+.tab3-date { font-size: 13px !important; color: #b58b75; margin-bottom: 20px !important; }
 
-/* POPUP TEXT */
-
-
-.tab3-popup-content {
-  position: relative;
-  z-index: 1;
-  width: 68%;
-}
-
-
-.tab3-popup-content h2 {
-  font-family: Georgia, serif;
-  font-size: 27px;
-  margin: 0 0 10px;
-}
-
-
-.tab3-popup-content h3 {
-  font-family: Georgia, serif;
-  font-size: 20px;
-  margin: 24px 0 10px;
-}
-
-
-.tab3-popup-content p {
-  font-size: 16px;
-  line-height: 1.6;
-  margin: 12px 0;
-}
-
-
-.tab3-date {
-  font-size: 13px !important;
-  color: #b58b75;
-  margin-bottom: 20px !important;
-}
-
-
-/* POPUP IMAGES AND VIDEOS */
-
-
-.tab3-media {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px;
-  margin: 20px 0;
-}
-
-
-.tab3-media img,
-.tab3-media video {
-  width: calc(50% - 6px);
-  max-height: 260px;
-  object-fit: contain;
-  border-radius: 8px;
-}
-
-
-.tab3-media img:only-child,
-.tab3-media video:only-child {
-  width: 100%;
-}
-
-
-/* CLOSE BUTTON */
-
+.tab3-media { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; margin: 20px 0; }
+.tab3-media img, .tab3-media video { width: calc(50% - 6px); max-height: 260px; object-fit: contain; border-radius: 8px; }
+.tab3-media img:only-child, .tab3-media video:only-child { width: 100%; }
 
 .tab3-close {
   position: sticky;
@@ -573,70 +422,18 @@ background: url('../Images/pin\ map\ \(2\).png') center / contain no-repeat;  cu
   font-size: 25px;
   cursor: pointer;
 }
-
-
-.tab3-close:hover {
-  background: #f1c5d4;
-}
-
-
-
-
-/* =====================================
-   SMALL SCREENS
-===================================== */
-
+.tab3-close:hover { background: #f1c5d4; }
 
 @media (max-width: 700px) {
-
-
-  .tab3-page-content {
-    padding: 14px 10px;
-  }
-
-
-  .tab3-title {
-    height: 70px;
-  }
-
-
-  .tab3-polaroid {
-    width: 100px;
-    height: 95px;
-  }
-
-
-  .tab3-polaroid img {
-    height: 68px;
-  }
-
-
-  .tab3-modal-window {
-    width: 90vw;
-    height: 85vh;
-    max-width: none;
-    max-height: none;
-    padding: 24px;
-  }
-
-
-  .tab3-popup-content {
-    width: 100%;
-  }
-
-
-  .tab3-modal-window::before,
-  .tab3-modal-window::after {
-    opacity: 0.15;
-  }
-
-
-  .tab3-media img,
-  .tab3-media video {
-    width: 100%;
-  }
+  .tab3-page-content { padding: 14px 10px; }
+  .tab3-title { height: 70px; }
+  .tab3-polaroid { width: 100px; height: 95px; }
+  .tab3-polaroid img { height: 68px; }
+  .tab3-modal-window { width: 90vw; height: 85vh; max-width: none; max-height: none; padding: 24px; }
+  .tab3-popup-content { width: 100%; }
+  .tab3-modal-window::before, .tab3-modal-window::after { opacity: 0.15; }
+  .tab3-media img, .tab3-media video { width: 100%; }
 }
-
 
 /* ===== TAB 6: Robot 3D Viewer ===== */
 #robot-viewer-box {
@@ -683,31 +480,14 @@ background: url('../Images/pin\ map\ \(2\).png') center / contain no-repeat;  cu
   pointer-events: auto;
 }
 
-.tab4-monica {
-  top: 5.5%;
-  left: 9.7%;
-  transform: rotate(-10deg);
-}
-.tab4-monica:hover {
-  transform: rotate(-10deg) scale(1.10);
-}
+.tab4-monica { top: 5.5%; left: 9.7%; transform: rotate(-10deg); }
+.tab4-monica:hover { transform: rotate(-10deg) scale(1.10); }
 
-.tab4-jeslyn {
-  top: 42.8%;
-  left: 27.3%;
-  transform: rotate(13deg);
-}
-.tab4-jeslyn:hover {
-  transform: rotate(13deg) scale(1.10);
-}
+.tab4-jeslyn { top: 42.8%; left: 27.3%; transform: rotate(13deg); }
+.tab4-jeslyn:hover { transform: rotate(13deg) scale(1.10); }
 
-.hover-image {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  cursor: pointer;
-}
-.hover-image:hover {
-  box-shadow: 10px 10px 200px rgb(163, 164, 164);
-}
+.hover-image { transition: transform 0.3s ease, box-shadow 0.3s ease; cursor: pointer; }
+.hover-image:hover { box-shadow: 10px 10px 200px rgb(163, 164, 164); }
 
 .modal {
   display: none;
@@ -723,9 +503,7 @@ background: url('../Images/pin\ map\ \(2\).png') center / contain no-repeat;  cu
   justify-content: center;
   align-items: center;
 }
-.modal.is-open {
-  display: flex;
-}
+.modal.is-open { display: flex; }
 
 .modal-content {
   background-color: white;
@@ -750,93 +528,93 @@ background: url('../Images/pin\ map\ \(2\).png') center / contain no-repeat;  cu
   cursor: pointer;
   color: black;
 }
-.close:hover {
-  color: red;
-}
+.close:hover { color: red; }
 
-.popup-image {
-  width: 45%;
-  height: 90%;
-  object-fit: contain;
-  margin-top: 15px;
-  display: block;
-}
-
-.modal-content h1 {
-  position: absolute;
-  top: 35px;
-  right: 30px;
-  width: 45%;
-  text-align: center;
-  margin: 0;
-}
-
-.modal-content p {
-  width: 45%;
-  margin-left: auto;
-  text-align: left;
-  font-size: 18px;
-}
+.popup-image { width: 45%; height: 90%; object-fit: contain; margin-top: 15px; display: block; }
+.modal-content h1 { position: absolute; top: 35px; right: 30px; width: 45%; text-align: center; margin: 0; }
+.modal-content p { width: 45%; margin-left: auto; text-align: left; font-size: 18px; }
 
 /* Keep all divider tabs above turned paper pages */
-.sheet.divider {
-  z-index: 200;
-}
+.sheet.divider { z-index: 200; }
+.tab { z-index: 250; pointer-events: auto; }
 
-.tab {
-  z-index: 250;
-  pointer-events: auto;
-}
-/*Shrink book width slightly on phones so side tabs stay visible*/
 @media (max-width: 768px) {
-  /* 1. Replace .book-container with your actual book wrapper class from book.css */
   .book-container {
-    width: calc(100vw - 64px) !important; /* Leaves 32px on each side for the tabs */
+    width: calc(100vw - 64px) !important;
     max-width: 450px;
     margin: 0 auto;
   }
-
-  /* 2. Replace .tab with your actual tab class from book.css */
   .tab {
     width: 28px !important;
     font-size: 11px !important;
     padding: 5px 2px !important;
   }
-
-  .tab.left {
-    left: -28px !important;
-  }
-
-  .tab.right {
-    right: -28px !important;
-  }
-}
-
-/* ===== Language toggle button ===== */
-#langBtn {
-  position: fixed;
-  top: 20px;
-  right: 24px;
-  z-index: 4000;
-  padding: 8px 16px;
-  border: 2px solid rgba(216, 194, 138, 0.7);
-  border-radius: 20px;
-  background: #3a1d47;
-  color: #ebd9a7;
-  font-family: Georgia, serif;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(18, 6, 24, 0.5);
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-#langBtn:hover {
-  background: #4e2a5c;
-  transform: scale(1.05);
+  .tab.left { left: -28px !important; }
+  .tab.right { right: -28px !important; }
 }
 
 /* Tab 4 back matches the other pages */
 .divider .page.back:has([data-tab="4"]),
 .tab4-divider .page.back {
   background: #e9d9ad;
+}
+
+/* ===== TAB 6: BREAK THE OBJECT ANIMATION ===== */
+#breakScene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #49345f 0%, #241b38 75%, #171326 100%);
+  z-index: 5;
+  touch-action: none;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M29 25 L44 39' stroke='%23302a35' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M10 12 C15 5 27 6 32 13 C37 20 32 29 24 32 C16 35 7 29 6 21 C5 17 7 14 10 12Z' fill='%23b9bdc8' stroke='%23302a35' stroke-width='2.5'/%3E%3C/svg%3E") 10 10, pointer;
+}
+
+#breakCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#breakCanvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#breakSpeech {
+  position: absolute;
+  top: 9%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  width: max-content;
+  max-width: 85%;
+  padding: 15px 23px;
+  background: #fffdf4;
+  color: #281b35;
+  border: 3px solid #241a2c;
+  border-radius: 45% 45% 42% 42%;
+  font-family: "Comic Sans MS", cursive;
+  font-size: clamp(15px, 2vw, 23px);
+  font-weight: bold;
+  text-align: center;
+  box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+#breakSpeech::after {
+  content: "";
+  position: absolute;
+  left: 48%;
+  bottom: -11px;
+  width: 18px;
+  height: 18px;
+  background: #fffdf4;
+  border-right: 3px solid #241a2c;
+  border-bottom: 3px solid #241a2c;
+  transform: rotate(45deg);
 }
