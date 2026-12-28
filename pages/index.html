@@ -93,7 +93,7 @@
 
   <script>
     // Load tab1.html through tab7.html into the book (only once)
-const tabFiles = ['tab6.html', 'tab4.html', 'tab2.html', 'tab3.html', 'tab7.html', 'tab1.html'];    
+const tabFiles = ['intro.html', 'tab6.html', 'tab4.html', 'tab2.html', 'tab3.html', 'tab1.html', 'tab7.html'];
 Promise.all(tabFiles.map(file => fetch(file, { cache: 'no-store' }).then(res => res.text()))).then(pages => {
       book.insertAdjacentHTML('beforeend', pages.join(''));
       initBook();
