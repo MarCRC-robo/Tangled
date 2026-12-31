@@ -32,6 +32,7 @@ const leftZ  = i => i + 1;
 // Turn ONE sheet. turned = true puts it on the left.
 function turnSheet(i, turned) {
   const sheet = sheets[i];
+  flippingUntil = performance.now() + 850;
   clearTimeout(sheet.half);
   clearTimeout(sheet.done);
   sheet.style.transition = '';
@@ -58,6 +59,17 @@ function show(count) {
   busy = list.length > 1;
   list.forEach((i, n) => setTimeout(() => turnSheet(i, forward), n * gap));
   if (busy) setTimeout(() => busy = false, list.length * gap);
+}
+
+/* =============== PERFORMANCE: only animate what you can see =============== */
+let flippingUntil = 0;
+
+function onScreen(el) {
+  if (drag || performance.now() < flippingUntil) return false; // pause while a page turns
+  const page = el.closest('.page');
+  const i = sheets.indexOf(page.closest('.sheet'));
+  if (i < 0) return false;
+  return page.classList.contains('back') ? i === current - 1 : i === current;
 }
 
 /* ---------- Drag a page ---------- */
@@ -211,7 +223,7 @@ function initTab6() {
   const OBJ_FILE = 'robot.obj';
 
   const mvRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  mvRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  mvRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   mvRenderer.outputEncoding = THREE.sRGBEncoding;
   box.appendChild(mvRenderer.domElement);
 
@@ -252,6 +264,7 @@ function initTab6() {
       obj.scale.setScalar(scale);
       obj.position.sub(center.multiplyScalar(scale));
       pivot.add(obj);
+      mvRenderer.render(mvScene, mvCamera);
     }, undefined, err => console.error('OBJ load error:', err));
   }, undefined, err => console.error('MTL load error:', err));
 
@@ -261,6 +274,7 @@ function initTab6() {
     mvRenderer.setSize(w, h, false);
     mvCamera.aspect = w / h;
     mvCamera.updateProjectionMatrix();
+    mvRenderer.render(mvScene, mvCamera);
   }
   resizeViewer();
   window.addEventListener('resize', resizeViewer);
@@ -292,6 +306,7 @@ function initTab6() {
     requestAnimationFrame(animateViewer);
     const dt = (now - lastFrame) / 1000;
     lastFrame = now;
+    if (!onScreen(box)) return;
     if (!isDragging) pivot.rotation.y += THREE.MathUtils.degToRad(18) * dt;
     mvRenderer.render(mvScene, mvCamera);
   }
@@ -311,7 +326,7 @@ function initBreakAnimation() {
   camera.position.set(0, 0, 7);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setClearColor(0x000000, 0);
   canvasBox.appendChild(renderer.domElement);
 
@@ -416,6 +431,7 @@ function initBreakAnimation() {
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
   }
   resizeBreakScene();
   window.addEventListener("resize", resizeBreakScene);
@@ -426,6 +442,7 @@ function initBreakAnimation() {
     requestAnimationFrame(animateBreakScene);
     const delta = Math.min((now - previousTime) / 1000, 0.05);
     previousTime = now;
+    if (!onScreen(canvasBox)) return;
 
     if (!broken) {
       mainObject.rotation.x += delta * 0.35;
@@ -673,9 +690,14 @@ function initTab1() {
   paintBase();
   drawCredits();
 
+  let lastCredits = 0;
   function animateCredits(now) {
-    drawCredits(now / 1000);
     requestAnimationFrame(animateCredits);
+    if (now - lastCredits < 50) return; // 20 frames a second is plenty for twinkles
+    lastCredits = now;
+    [sponsorsC, artistsC, aiC].forEach((canvas, section) => {
+      if (onScreen(canvas)) drawPage(canvas, section, now / 1000);
+    });
   }
   requestAnimationFrame(animateCredits);
 
