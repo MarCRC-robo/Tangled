@@ -725,3 +725,42 @@ function openTab4Modal(person) {
 function closeTab4Modal() {
   document.getElementById("tab4Modal").classList.remove("is-open");
 }
+
+/* =============== TAB 2: ZOOMABLE QUEST MAP =============== */
+const questSpots = {
+  1: { x: 47.5, y: 90.5, scale: 2.3 }, // Bottom dot: Tic-Tac-Toe
+  2: { x: 47.5, y: 48.5, scale: 2.3 }, // Middle dot: Pascal
+  3: { x: 59.0, y: 28.5, scale: 2.3 }  // Top dot: Pac-Man
+};
+
+function focusQuestDot(id) {
+  const stage = document.getElementById('questMapStage');
+  const resetBtn = document.getElementById('questResetBtn');
+  const spot = questSpots[id];
+  if (!stage || !spot) return;
+
+  // Highlight active card & dot
+  document.querySelectorAll('.quest-card').forEach((card, i) => {
+    card.classList.toggle('is-active', i + 1 === id);
+  });
+  document.querySelectorAll('.quest-red-dot').forEach((dot, i) => {
+    dot.classList.toggle('is-focused', i + 1 === id);
+  });
+
+  // Zoom the map so the chosen red dot sits near the center
+  stage.style.transformOrigin = `${spot.x}% ${spot.y}%`;
+  stage.style.transform = `scale(${spot.scale})`;
+
+  if (resetBtn) resetBtn.classList.add('is-visible');
+}
+
+function resetQuestMap() {
+  const stage = document.getElementById('questMapStage');
+  const resetBtn = document.getElementById('questResetBtn');
+  if (!stage) return;
+
+  stage.style.transform = 'scale(1)';
+  document.querySelectorAll('.quest-card').forEach(c => c.classList.remove('is-active'));
+  document.querySelectorAll('.quest-red-dot').forEach(d => d.classList.remove('is-focused'));
+  if (resetBtn) resetBtn.classList.remove('is-visible');
+}

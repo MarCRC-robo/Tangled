@@ -1,28 +1,104 @@
-<!-- ================= TAB 2: Arcade ================= -->
+<!-- ================= TAB 2: Quests ================= -->
 <div class="sheet divider" style="--color: #bf9ece">
+  <!-- FRONT: visible tab -->
   <div class="page front">
-    <button class="tab" style="top:14.29%" data-tab="2" aria-label="Arcade" data-en="Arcade" data-fr="Arcade">Arcade</button>
+    <button class="tab" style="top:14.29%" data-tab="2" aria-label="Quests" data-en="Quests" data-fr="Quêtes">Quests</button>
   </div>
-  <div class="page back paper">
-    <div class="map-clip">
-      <img class="map map-left" src="../Images/arcadebg.jpg" alt="">
-      <button class="pin" style="left:50%; top:70%" onclick="openTTT()" aria-label="Tic Tac Toe"></button>
+
+  <!-- BACK: LEFT PAGE (Title, Monologue, 3 Quest Cards) -->
+  <div class="page back paper quest-left-page">
+    <div class="quest-header">
+      <div class="quest-ribbon" data-en="ACTIVE QUESTS" data-fr="QUÊTES ACTIVES">ACTIVE QUESTS</div>
+      <h2 class="quest-title" data-en="Quests" data-fr="Quêtes">Quests</h2>
+      <p class="quest-monologue"
+         data-en="Every path on this map leads to a new challenge. Choose a quest below to zoom in on its location, then click the red marker to begin!"
+         data-fr="Chaque chemin sur cette carte mène à un nouveau défi. Choisis une quête ci-dessous pour zoomer sur son lieu, puis clique sur le point rouge pour commencer !">
+        Every path on this map leads to a new challenge. Choose a quest below to zoom in on its location, then click the red marker to begin!
+      </p>
     </div>
-    <button class="tab" style="top:14.29%" data-tab="2" aria-label="Arcade" data-en="Arcade" data-fr="Arcade">Arcade</button>
+
+    <div class="quest-list">
+      <!-- Quest 1: Bottom red dot (Tic Tac Toe) -->
+      <button class="quest-card" data-no-page-turn onclick="focusQuestDot(1)" aria-label="Tic Tac Toe">
+        <div class="quest-badge">1</div>
+        <div class="quest-info">
+          <div class="quest-card-top">
+            <span class="quest-name">Tic-Tac-Toe</span>
+            <span class="quest-status" data-en="LOCATE" data-fr="VOIR">LOCATE</span>
+          </div>
+          <p class="quest-desc" data-en="Challenge the board and match three X's or O's." data-fr="Affronte le plateau et aligne trois X ou O.">
+            Challenge the board and match three X's or O's.
+          </p>
+        </div>
+      </button>
+
+      <!-- Quest 2: Middle red dot (Pascal) -->
+      <button class="quest-card" data-no-page-turn onclick="focusQuestDot(2)" aria-label="Pascal game">
+        <div class="quest-badge">2</div>
+        <div class="quest-info">
+          <div class="quest-card-top">
+            <span class="quest-name" data-en="Pascal's Challenge" data-fr="Défi de Pascal">Pascal's Challenge</span>
+            <span class="quest-status" data-en="LOCATE" data-fr="VOIR">LOCATE</span>
+          </div>
+          <p class="quest-desc" data-en="Catch the flies with Pascal's tongue and avoid the bombs!" data-fr="Attrape les mouches avec Pascal et évite les bombes !">
+            Catch the flies with Pascal's tongue and avoid the bombs!
+          </p>
+        </div>
+      </button>
+
+      <!-- Quest 3: Top red dot (Pac-Man) -->
+      <button class="quest-card" data-no-page-turn onclick="focusQuestDot(3)" aria-label="Pac-Man">
+        <div class="quest-badge">3</div>
+        <div class="quest-info">
+          <div class="quest-card-top">
+            <span class="quest-name" data-en="The Maze (Pac-Man)" data-fr="Le Labyrinthe (Pac-Man)">The Maze (Pac-Man)</span>
+            <span class="quest-status" data-en="LOCATE" data-fr="VOIR">LOCATE</span>
+          </div>
+          <p class="quest-desc" data-en="Guide Flynn through the maze, eat pellets, and dodge the bandits." data-fr="Guide Flynn dans le labyrinthe et esquive les bandits.">
+            Guide Flynn through the maze, eat pellets, and dodge the bandits.
+          </p>
+        </div>
+      </button>
+    </div>
+
+    <button class="tab" style="top:14.29%" data-tab="2" aria-label="Quests" data-en="Quests" data-fr="Quêtes">Quests</button>
   </div>
 </div>
 
+<!-- RIGHT PAGE: Zoomable Quest Map -->
 <div class="sheet">
-  <div class="page front paper">
-    <div class="map-clip">
-      <img class="map map-right" src="../Images/arcadebg.jpg" alt="">
-      <button class="pin" style="left:48%; top:30%" onclick="openPascalGame()" aria-label="Pascal game"></button>
-      <button class="pin" style="left:70%; top:59%" onclick="openPacmanGame()" aria-label="Pac-Man"></button>
+  <div class="page front paper quest-right-page">
+    <div class="quest-map-viewport" data-no-page-turn>
+      <div class="quest-map-stage" id="questMapStage">
+        <img src="../Images/Game map.png" alt="Quest Map" class="quest-map-img">
+
+        <!-- Bottom red dot: Quest 1 (Tic Tac Toe) -->
+        <button class="quest-red-dot" id="questDot1" style="left: 47.5%; top: 90.5%;"
+                data-no-page-turn onclick="openTTT()" aria-label="Play Tic Tac Toe">
+          <span class="dot-label">1</span>
+        </button>
+
+        <!-- Middle red dot: Quest 2 (Pascal) -->
+        <button class="quest-red-dot" id="questDot2" style="left: 47.5%; top: 48.5%;"
+                data-no-page-turn onclick="openPascalGame()" aria-label="Play Pascal's Challenge">
+          <span class="dot-label">2</span>
+        </button>
+
+        <!-- Top red dot: Quest 3 (Pac-Man) -->
+        <button class="quest-red-dot" id="questDot3" style="left: 59%; top: 28.5%;"
+                data-no-page-turn onclick="openPacmanGame()" aria-label="Play Pac-Man">
+          <span class="dot-label">3</span>
+        </button>
+      </div>
+
+      <button class="quest-reset-btn" id="questResetBtn" data-no-page-turn
+              onclick="resetQuestMap()" data-en="↺ Full Map" data-fr="↺ Carte complète">
+        ↺ Full Map
+      </button>
     </div>
   </div>
+
   <div class="page back paper">
     <!-- TAB 2, page 2 -->
   </div>
 </div>
-
-
